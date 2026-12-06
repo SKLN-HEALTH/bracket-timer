@@ -51,7 +51,7 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .timer-progress-fill.urgent{background:linear-gradient(90deg,var(--warning),var(--danger))}
 .group-schemes{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
 .scheme-chip{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#fff;border-radius:8px;font-size:11px}
-.scheme-chip .dot{width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.scheme-chip .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .scheme-chip .name{flex:1;font-weight:600}
 .scheme-chip .qty{color:var(--muted);font-size:10px}
 .group-actions{display:flex;gap:8px}
@@ -69,10 +69,6 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .form-input:focus,.form-select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(14,165,233,.1)}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .section-title{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin:14px 4px 8px}
-.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.stat-box{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px}
-.stat-value{font-size:22px;font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums}
-.stat-label{font-size:11px;color:var(--muted);margin-top:2px;font-weight:600}
 .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:1000;display:none;align-items:flex-end;justify-content:center}
 .modal-overlay.show{display:flex;animation:fadeIn .2s}
 .modal{background:var(--card);border-radius:20px 20px 0 0;padding:20px 16px calc(20px + var(--safe-bottom));width:100%;max-width:640px;max-height:90vh;overflow-y:auto;animation:slideUp .3s cubic-bezier(.4,0,.2,1)}
@@ -84,24 +80,20 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .empty-state{text-align:center;padding:30px 20px;color:var(--muted)}
 .empty-state-icon{font-size:44px;margin-bottom:10px}
 .color-picker{display:flex;gap:6px;flex-wrap:wrap}
-.color-option{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer}
+.color-option{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);cursor:pointer}
 .color-option.selected{border-color:var(--text);transform:scale(1.15)}
 
-/* Конструктор */
 .constructor-wrap{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border-radius:14px;padding:12px;margin-bottom:12px}
 .constructor-svg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.constructor-svg{width:100%;min-width:540px;height:auto;display:block;touch-action:none}
-.tooth-point{cursor:pointer;transition:all .15s}
-.tooth-point:hover{transform:scale(1.4)}
-.tooth-point.in-path{fill:var(--warning);stroke:#d97706}
-.tooth-point.used{fill:var(--success);stroke:#059669}
-.constructor-info{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;flex-wrap:wrap;gap:8px}
-.constructor-info .count{font-weight:700;color:var(--primary);font-size:16px}
-.constructor-controls{display:flex;gap:8px;margin-top:10px}
-.scheme-list{margin-top:10px;max-height:200px;overflow-y:auto}
-.scheme-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border-radius:8px;margin-bottom:4px;font-size:11px}
-.scheme-item .name-input{flex:1;background:none;border:none;font-size:12px;font-weight:600;color:var(--text);padding:2px 4px;font-family:inherit}
-.scheme-item .points{display:flex;gap:2px;flex-wrap:wrap;align-items:center}
+.constructor-svg{width:100%;min-width:540px;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.tooth-hit{cursor:pointer;fill:transparent;pointer-events:all}
+.tooth-point{pointer-events:none;transition:fill .15s, stroke .15s}
+.scheme-list{margin-top:10px;max-height:220px;overflow-y:auto}
+.scheme-item{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#fff;border-radius:8px;margin-bottom:4px;font-size:11px}
+.scheme-item-row{display:flex;align-items:center;gap:6px}
+.scheme-item .name-input{flex:1;background:none;border:none;font-size:12px;font-weight:600;color:var(--text);padding:2px 4px;font-family:inherit;min-width:0}
+.scheme-item .band-select{padding:3px 6px;border:1px solid var(--border);border-radius:6px;font-size:10px;background:var(--card);font-family:inherit;max-width:110px}
+.scheme-item .points{display:flex;gap:2px;flex-wrap:wrap;align-items:center;flex:1}
 .scheme-item .point{background:var(--bg);padding:1px 5px;border-radius:3px;font-weight:600;color:var(--primary);font-size:9px}
 .scheme-item .arrow{color:var(--muted);font-size:9px}
 .scheme-item .remove{color:var(--danger);background:none;border:none;font-size:16px;cursor:pointer;padding:0 4px}
@@ -111,7 +103,6 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .switch::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .switch.on::after{transform:translateX(18px)}
 
-/* Календарь */
 .calendar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .calendar-title{font-size:15px;font-weight:700}
 .calendar-nav{background:var(--bg);border:1px solid var(--border);width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:16px;color:var(--text)}
@@ -127,7 +118,6 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .calendar-cell.low-stock{background:#fef2f2}
 .calendar-cell.low-stock .day-stock{color:var(--danger);font-weight:700}
 
-/* Аларм */
 .alarm-overlay{position:fixed;inset:0;background:rgba(239,68,68,.95);z-index:3000;display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;padding:20px;text-align:center}
 .alarm-overlay.show{display:flex;animation:alarmPulse 1s infinite}
 @keyframes alarmPulse{0%,100%{background:rgba(239,68,68,.95)}50%{background:rgba(220,38,38,.95)}}
@@ -137,7 +127,6 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .alarm-text{font-size:15px;margin-bottom:30px;opacity:.95}
 .alarm-btn{background:#fff;color:var(--danger);border:none;padding:16px 40px;border-radius:30px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 
-/* Склад */
 .stock-card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;border:1px solid var(--border)}
 .stock-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .stock-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0}
@@ -154,7 +143,6 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .forecast-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:4px}
 .forecast-row .val{font-weight:700}
 
-/* Шпаргалка */
 .cheat-tabs{display:flex;gap:6px;margin-bottom:12px}
 .cheat-tab{flex:1;padding:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;text-align:center;font-family:inherit}
 .cheat-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
@@ -171,11 +159,19 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 
 .band-item{background:var(--bg);border-radius:12px;padding:12px;margin-bottom:10px}
 .band-item-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.band-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
 .band-remove{background:none;border:none;color:var(--danger);font-size:22px;cursor:pointer;padding:0 4px;margin-left:auto}
 .pack-info{display:flex;gap:8px;margin-top:8px;padding:8px;background:#fff;border-radius:8px;font-size:12px}
 .pack-info div{flex:1}
 .pack-info .label{color:var(--muted);font-size:10px}
 .pack-info .val{font-weight:700;font-size:14px;color:var(--text)}
+
+.constructor-info{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;flex-wrap:wrap;gap:8px}
+.constructor-info .count{font-weight:700;color:var(--primary);font-size:16px}
+.constructor-controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+
+.autosave-indicator{display:inline-block;font-size:10px;color:var(--success);margin-left:8px;opacity:0;transition:opacity .3s}
+.autosave-indicator.show{opacity:1}
 
 @media(max-width:380px){
 .timer-value{font-size:20px}
@@ -191,7 +187,6 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 </header>
 
 <main>
-<!-- ГЛАВНАЯ -->
 <div class="tab-content active" id="tab-home">
 <div id="warningsContainer"></div>
 <div class="card progress-card">
@@ -204,7 +199,6 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <button class="btn btn-secondary btn-block" onclick="switchTab('settings')">⚙ Настроить</button>
 </div>
 
-<!-- КАЛЕНДАРЬ -->
 <div class="tab-content" id="tab-calendar">
 <div class="card">
 <div class="calendar-header">
@@ -217,7 +211,6 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <div id="forecastContainer"></div>
 </div>
 
-<!-- СКЛАД -->
 <div class="tab-content" id="tab-stock">
 <div class="section-title">Остатки</div>
 <div id="stockList"></div>
@@ -226,12 +219,15 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <button class="btn btn-secondary btn-block" onclick="switchTab('settings')">⚙ Управлять видами тяг</button>
 </div>
 
-<!-- КОНСТРУКТОР -->
 <div class="tab-content" id="tab-constructor">
 <div class="card">
 <div class="form-group">
 <label class="form-label">Группа</label>
-<select class="form-select" id="constructorGroup" onchange="renderConstructor()"></select>
+<select class="form-select" id="constructorGroup" onchange="onGroupChange()"></select>
+</div>
+<div class="form-group">
+<label class="form-label">Вид тяг для новых схем</label>
+<select class="form-select" id="constructorBand" onchange="onConstructorBandChange()"></select>
 </div>
 <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.4">
 Кликайте по точкам зубов последовательно — каждая цепочка из 2-6 точек = 1 тяга. Нажмите <b>"✓ Завершить тягу"</b> когда закончите нить.
@@ -251,14 +247,13 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <div class="constructor-controls">
 <button class="btn btn-secondary btn-sm" onclick="undoPoint()">↶ Отмена точки</button>
 <button class="btn btn-success btn-sm" onclick="finishPath()">✓ Завершить тягу</button>
+<button class="btn btn-danger btn-sm" onclick="clearCurrentPath()">✕ Сброс</button>
 </div>
 <div class="scheme-list" id="schemeList"></div>
 </div>
-<button class="btn btn-primary btn-block" onclick="saveSchemes()">💾 Сохранить схемы</button>
 </div>
 </div>
 
-<!-- ШПАРГАЛКА -->
 <div class="tab-content" id="tab-cheat">
 <div class="cheat-tabs">
 <button class="cheat-tab active" data-cheat="active" onclick="switchCheatTab('active')">Активные</button>
@@ -267,16 +262,15 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <div id="cheatContent"></div>
 </div>
 
-<!-- НАСТРОЙКИ -->
 <div class="tab-content" id="tab-settings">
 <div class="card">
 <div class="form-group">
-<label class="form-label">📅 Дата начала лечения</label>
-<input type="date" class="form-input" id="startDate">
+<label class="form-label">📅 Дата начала лечения <span class="autosave-indicator" id="datesSaved">✓</span></label>
+<input type="date" class="form-input" id="startDate" oninput="autoSaveDates()">
 </div>
 <div class="form-group">
 <label class="form-label">🏁 Конечный срок лечения</label>
-<input type="date" class="form-input" id="endDate">
+<input type="date" class="form-input" id="endDate" oninput="autoSaveDates()">
 </div>
 </div>
 
@@ -295,7 +289,6 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
 <button class="btn btn-danger btn-block" onclick="resetAll()">🗑 Сбросить всё</button>
 </div>
-<button class="btn btn-success btn-block" style="margin-top:12px" onclick="saveSettings()">✓ Сохранить настройки</button>
 </div>
 </main>
 
@@ -327,7 +320,6 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 </nav>
 </div>
 
-<!-- Модалка ручного времени -->
 <div class="modal-overlay" id="timeModal">
 <div class="modal">
 <div class="modal-handle"></div>
@@ -347,7 +339,6 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 </div>
 </div>
 
-<!-- Модалка редактирования группы -->
 <div class="modal-overlay" id="groupModal">
 <div class="modal">
 <div class="modal-handle"></div>
@@ -360,10 +351,6 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <label class="form-label">Период замены (часов)</label>
 <input type="number" class="form-input" id="groupPeriodInput" min="1" step="1">
 </div>
-<div class="form-group">
-<label class="form-label">Вид тяг (со склада)</label>
-<select class="form-select" id="groupBandInput"></select>
-</div>
 <div style="display:flex;gap:8px;margin-top:16px">
 <button class="btn btn-danger" onclick="deleteGroup()">Удалить</button>
 <button class="btn btn-primary" onclick="saveGroupModal()">Сохранить</button>
@@ -371,7 +358,6 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 </div>
 </div>
 
-<!-- Аларм -->
 <div class="alarm-overlay" id="alarmOverlay">
 <div class="alarm-icon">🔔</div>
 <div class="alarm-title" id="alarmTitle">Пора менять тяги!</div>
@@ -382,74 +368,44 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <div class="toast" id="toast"></div>
 
 <script>
-// ============ КОНСТАНТЫ ============
-const STORAGE_KEY='braces_bands_v3';
-const COLORS=['#f472b6','#a855f7','#0ea5e9','#10b981','#f59e0b','#ef4444','#6366f1','#14b8a6'];
+const STORAGE_KEY='braces_bands_v4';
+const COLORS=['#f472b6','#a855f7','#0ea5e9','#10b981','#f59e0b','#ef4444','#6366f1','#14b8a6','#ffffff'];
 const DELIVERY_LAG_DAYS=3;
 const LOW_STOCK_THRESHOLD=200;
 
-// 36 зубов: 18 на челюсть (8 основных + 2 дополнительных премоляра на квадрант)
-// FDI нумерация расширенная
 const TEETH=[];
 const TEETH_MAP={};
 (function buildTeeth(){
-  // Верх: справа налево 18..11, затем 11a, 21a, 21..28
-  // Низ: слева направо 38..31, затем 31a, 41a, 41..48
-  const upperRight=['18','17','16','15','14','13','12','11'];
-  const upperLeft=['21','22','23','24','25','26','27','28'];
-  const lowerLeft=['38','37','36','35','34','33','32','31'];
-  const lowerRight=['48','47','46','45','44','43','42','41'];
-  
-  // Добавляем 2 доп. точки на квадрант (между 5 и 6 — дополнительные премоляры)
-  const upperOrder=[...upperRight,'11a','21a',...upperLeft];
-  const lowerOrder=[...lowerLeft,'31a','41a',...lowerRight];
-  
-  // Но это даст 20 на челюсть. Упростим: 18 на челюсть = 9 на квадрант
-  // Верх: 18,17,16,15,14,13,12,11,10 (10 = доп) | 20,21,22,23,24,25,26,27,28 (20 = доп)
-  // Нет, запутано. Сделаю проще: просто 18 точек на челюсть без FDI
-  
-  const upperTeeth=[];
-  const lowerTeeth=[];
-  for(let i=1;i<=18;i++){
-    upperTeeth.push('U'+i);
-    lowerTeeth.push('L'+i);
-  }
-  
   const xStart=30,xEnd=510;
   const xStep=(xEnd-xStart)/17;
   const upperY=90,lowerY=230;
-  
-  upperTeeth.forEach((id,i)=>{
-    const tooth={id,x:xStart+i*xStep,y:upperY,jaw:'upper',index:i};
-    TEETH.push(tooth);
-    TEETH_MAP[id]=tooth;
-  });
-  lowerTeeth.forEach((id,i)=>{
-    const tooth={id,x:xStart+i*xStep,y:lowerY,jaw:'lower',index:i};
-    TEETH.push(tooth);
-    TEETH_MAP[id]=tooth;
-  });
+  for(let i=1;i<=18;i++){
+    const idU='U'+i, idL='L'+i;
+    const toothU={id:idU,x:xStart+(i-1)*xStep,y:upperY,jaw:'upper',index:i};
+    const toothL={id:idL,x:xStart+(i-1)*xStep,y:lowerY,jaw:'lower',index:i};
+    TEETH.push(toothU); TEETH.push(toothL);
+    TEETH_MAP[idU]=toothU; TEETH_MAP[idL]=toothL;
+  }
 })();
 
-const toothNames={1:'8',2:'7',3:'6',4:'5',5:'4',6:'3',7:'2',8:'1',9:'1',10:'2',11:'3',12:'4',13:'5',14:'6',15:'7',16:'8',17:'8+',18:'7+'};
-
-// ============ СОСТОЯНИЕ ============
 let state={
   settings:{startDate:'',endDate:'',bands:[],groups:[]},
   timers:{},
   history:[],
   dismissedAlarms:{},
-  archive:[] // архивные схемы
+  archive:[]
 };
 
 let currentEditGroupId=null;
 let currentPath=[];
 let constructorSymmetric=false;
+let constructorBandId='';
 let calendarDate=new Date();
 let audioCtx=null;
 let alarmInterval=null;
 let activeAlarmGroupId=null;
 let currentCheatTab='active';
+let saveDebounce=null;
 
 // ============ ЗАГРУЗКА/СОХРАНЕНИЕ ============
 function loadState(){
@@ -463,6 +419,8 @@ function loadState(){
       if(!state.history)state.history=[];
       if(!state.dismissedAlarms)state.dismissedAlarms={};
       if(!state.archive)state.archive=[];
+      // Миграция: переносим bandId с уровня группы в схемы
+      migrateData();
     }else{
       const today=new Date();
       const start=new Date(today);start.setMonth(start.getMonth()-3);
@@ -475,13 +433,13 @@ function loadState(){
           {id:'b2',name:'Фиолетовые',color:'#a855f7',packSize:100,packCost:520,totalPacks:3,remaining:250}
         ],
         groups:[
-          {id:'g1',name:'Класс II',periodHours:12,bandId:'b1',schemes:[
-            {id:'s1',name:'Класс II Л',points:['U6','U5','L5','L6']},
-            {id:'s2',name:'Класс II П',points:['U13','U14','L14','L13']}
+          {id:'g1',name:'Класс II',periodHours:12,schemes:[
+            {id:'s1',name:'Класс II Л',bandId:'b1',points:['U6','U5','L5','L6']},
+            {id:'s2',name:'Класс II П',bandId:'b1',points:['U13','U14','L14','L13']}
           ]},
-          {id:'g2',name:'Вертикальные',periodHours:24,bandId:'b2',schemes:[
-            {id:'s3',name:'Вертикаль Л',points:['U5','L5']},
-            {id:'s4',name:'Вертикаль П',points:['U14','L14']}
+          {id:'g2',name:'Вертикальные',periodHours:24,schemes:[
+            {id:'s3',name:'Вертикаль Л',bandId:'b2',points:['U5','L5']},
+            {id:'s4',name:'Вертикаль П',bandId:'b2',points:['U14','L14']}
           ]}
         ]
       };
@@ -490,15 +448,52 @@ function loadState(){
   }catch(e){console.error(e)}
 }
 
+function migrateData(){
+  let changed=false;
+  state.settings.groups.forEach(group=>{
+    if(group.bandId){
+      (group.schemes||[]).forEach(s=>{
+        if(!s.bandId){s.bandId=group.bandId;changed=true}
+      });
+      delete group.bandId;
+      changed=true;
+    }
+  });
+  if(changed)saveState();
+}
+
 function saveState(){
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
   catch(e){showToast('Ошибка сохранения')}
 }
 
+function debouncedSave(){
+  clearTimeout(saveDebounce);
+  saveDebounce=setTimeout(saveState,200);
+}
+
 function formatDateISO(d){return d.toISOString().split('T')[0]}
 
-function getGroupQuantity(group){
-  return(group.schemes||[]).length;
+// ============ УТИЛИТЫ ГРУПП ============
+function getGroupQuantity(group){return(group.schemes||[]).length}
+
+// Возвращает {bandId: количество схем этого вида}
+function getGroupBandUsage(group){
+  const usage={};
+  (group.schemes||[]).forEach(s=>{
+    if(s.bandId)usage[s.bandId]=(usage[s.bandId]||0)+1;
+  });
+  return usage;
+}
+
+function getBandColor(bandId){
+  const band=state.settings.bands.find(b=>b.id===bandId);
+  return band?.color||'#94a3b8';
+}
+
+function getBandName(bandId){
+  const band=state.settings.bands.find(b=>b.id===bandId);
+  return band?.name||'—';
 }
 
 // ============ ВКЛАДКИ ============
@@ -581,8 +576,6 @@ function renderHome(){
       timerHtml=`<div class="timer-value">Не запущен</div>`;
     }
 
-    const band=state.settings.bands.find(b=>b.id===group.bandId);
-    const stockClass=band&&band.remaining<LOW_STOCK_THRESHOLD?'low':'';
     const progressClass=progressPct>80?'urgent':'';
 
     return`
@@ -593,13 +586,17 @@ function renderHome(){
           <button class="group-edit" onclick="openGroupModal('${group.id}')">⚙</button>
         </div>
         <div class="group-schemes">
-          ${(group.schemes||[]).map(s=>`
-            <div class="scheme-chip">
-              <div class="dot" style="background:${band?.color||'#94a3b8'}"></div>
-              <div class="name">${escapeHtml(s.name||'Схема')}</div>
-              <div class="qty">${s.points.length} точек</div>
-            </div>
-          `).join('')}
+          ${(group.schemes||[]).map(s=>{
+            const color=getBandColor(s.bandId);
+            const isWhite=color==='#ffffff';
+            return`
+              <div class="scheme-chip">
+                <div class="dot" style="background:${color};${isWhite?'border:1px solid #cbd5e1;box-shadow:none':''}"></div>
+                <div class="name">${escapeHtml(s.name||'Схема')}</div>
+                <div class="qty">${s.points.length} т. · ${escapeHtml(getBandName(s.bandId))}</div>
+              </div>
+            `;
+          }).join('')}
         </div>
         <div class="timer-display">
           <div>
@@ -623,60 +620,64 @@ function renderHome(){
   }).join('');
 }
 
-// ============ ПРЕДУПРЕЖДЕНИЯ ============
 function renderWarnings(){
   const container=document.getElementById('warningsContainer');
   const warnings=[];
-
-  state.settings.groups.forEach(group=>{
-    const band=state.settings.bands.find(b=>b.id===group.bandId);
-    if(!band)return;
-    const qty=getGroupQuantity(group);
-    if(qty===0)return;
-    const changesPerDay=24/group.periodHours;
-    const bandsPerDay=qty*changesPerDay;
-    const daysLeft=Math.floor(band.remaining/bandsPerDay);
-    const thresholdDays=Math.ceil(group.periodHours/24)+DELIVERY_LAG_DAYS;
-
+  state.settings.bands.forEach(band=>{
+    let totalPerDay=0;
+    state.settings.groups.forEach(group=>{
+      const usage=getGroupBandUsage(group);
+      const qty=usage[band.id]||0;
+      if(qty>0)totalPerDay+=qty*(24/group.periodHours);
+    });
+    if(totalPerDay===0)return;
+    const daysLeft=Math.floor(band.remaining/totalPerDay);
+    const thresholdDays=DELIVERY_LAG_DAYS+1;
     if(band.remaining<LOW_STOCK_THRESHOLD||daysLeft<thresholdDays){
-      warnings.push({group,band,daysLeft,bandsPerDay,thresholdDays,urgent:daysLeft<thresholdDays});
+      warnings.push({band,daysLeft,totalPerDay,thresholdDays,urgent:daysLeft<thresholdDays});
     }
   });
-
   if(warnings.length===0){container.innerHTML='';return}
-
   container.innerHTML=warnings.map(w=>`
     <div class="warning-banner">
       <div class="icon">⚠️</div>
       <div class="text">
-        <strong style="color:${w.band.color}">${escapeHtml(w.band.name)}</strong>
+        <strong style="color:${w.band.color==='#ffffff'?'#64748b':w.band.color}">${escapeHtml(w.band.name)}</strong>
         Остаток: <b>${w.band.remaining} шт</b> хватит на <b>${w.daysLeft} ${pluralize(w.daysLeft,'день','дня','дней')}</b><br>
-        Расход: ${w.bandsPerDay.toFixed(1)} шт/день. Закажите сейчас — доставка ${DELIVERY_LAG_DAYS} дня.
-        ${w.urgent?`<br><b style="color:var(--danger)">Критично! Хватит менее чем на период + лаг доставки.</b>`:''}
+        Расход: ${w.totalPerDay.toFixed(1)} шт/день. Доставка ${DELIVERY_LAG_DAYS} дня.
+        ${w.urgent?`<br><b style="color:var(--danger)">Критично! Закажите сейчас.</b>`:''}
       </div>
     </div>
   `).join('');
 }
 
-// ============ ЗАМЕНА ГРУППЫ ============
 function markGroupReplaced(groupId){
   const group=state.settings.groups.find(g=>g.id===groupId);
   if(!group)return;
-  const qty=getGroupQuantity(group);
-  if(qty===0){showToast('⚠ Сначала настройте схемы в конструкторе');return}
+  const usage=getGroupBandUsage(group);
+  const totalQty=Object.values(usage).reduce((a,b)=>a+b,0);
+  if(totalQty===0){showToast('⚠ Сначала настройте схемы в конструкторе');return}
   
-  const band=state.settings.bands.find(b=>b.id===group.bandId);
-  if(!band){showToast('⚠ Не указан вид тяг');return}
-  if(band.remaining<qty){showToast('⚠ Недостаточно тяг! Осталось '+band.remaining);return}
-
+  // Проверка остатков
+  for(const [bandId,qty] of Object.entries(usage)){
+    const band=state.settings.bands.find(b=>b.id===bandId);
+    if(!band){showToast('⚠ Не указан вид тяг для некоторых схем');return}
+    if(band.remaining<qty){showToast(`⚠ ${band.name}: недостаточно (нужно ${qty}, есть ${band.remaining})`);return}
+  }
+  
   const now=new Date();
   const next=new Date(now.getTime()+group.periodHours*3600000);
   state.timers[groupId]={startTime:now.toISOString(),nextChangeTime:next.toISOString()};
-  band.remaining-=qty;
-  state.history.push({groupId,timestamp:now.toISOString(),quantity:qty});
+  
+  // Списываем по видам
+  for(const [bandId,qty] of Object.entries(usage)){
+    state.settings.bands.find(b=>b.id===bandId).remaining-=qty;
+  }
+  
+  state.history.push({groupId,timestamp:now.toISOString(),quantity:totalQty,usage});
   saveState();
   renderHome();
-  showToast(`✓ Заменено ${qty} шт`);
+  showToast(`✓ Заменено ${totalQty} шт`);
 }
 
 // ============ АЛАРМ ============
@@ -694,15 +695,13 @@ function startAlarmSound(){
   try{
     if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
     if(audioCtx.state==='suspended')audioCtx.resume();
-    
     const playBeep=()=>{
       if(!activeAlarmGroupId)return;
       [0,0.2,0.4].forEach((delay,i)=>{
         const osc=audioCtx.createOscillator();
         const gain=audioCtx.createGain();
         osc.connect(gain);gain.connect(audioCtx.destination);
-        osc.type='sine';
-        osc.frequency.value=880+i*110;
+        osc.type='sine';osc.frequency.value=880+i*110;
         const t=audioCtx.currentTime+delay;
         gain.gain.setValueAtTime(0,t);
         gain.gain.linearRampToValueAtTime(0.3,t+0.02);
@@ -730,7 +729,6 @@ function dismissAlarm(){
   renderHome();
 }
 
-// ============ РУЧНОЕ ВРЕМЯ ============
 function openTimeModal(groupId){
   currentEditGroupId=groupId;
   const group=state.settings.groups.find(g=>g.id===groupId);
@@ -774,30 +772,30 @@ function renderCalendar(){
   const month=calendarDate.getMonth();
   const monthNames=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
   document.getElementById('calendarTitle').textContent=`${monthNames[month]} ${year}`;
-
   const firstDay=new Date(year,month,1);
   const lastDay=new Date(year,month+1,0);
   const startWeekday=(firstDay.getDay()+6)%7;
   const daysInMonth=lastDay.getDate();
   const today=new Date();today.setHours(0,0,0,0);
 
-  const forecasts=state.settings.groups.map(group=>{
-    const qty=getGroupQuantity(group);
+  // Расход по bandId в день
+  const bandPerDay={};
+  state.settings.groups.forEach(group=>{
+    const usage=getGroupBandUsage(group);
     const changesPerDay=24/group.periodHours;
-    const perDay=qty*changesPerDay;
-    return{group,perDay,qty};
+    for(const [bandId,qty] of Object.entries(usage)){
+      bandPerDay[bandId]=(bandPerDay[bandId]||0)+qty*changesPerDay;
+    }
   });
 
   let currentStocks={};
   state.settings.bands.forEach(b=>{currentStocks[b.id]=b.remaining});
-  
   const monthStart=new Date(year,month,1);
   state.history.forEach(h=>{
     const d=new Date(h.timestamp);
-    if(d<monthStart){
-      const group=state.settings.groups.find(g=>g.id===h.groupId);
-      if(group&&currentStocks[group.bandId]!==undefined){
-        currentStocks[group.bandId]+=(h.quantity||1);
+    if(d<monthStart&&h.usage){
+      for(const [bandId,qty] of Object.entries(h.usage)){
+        if(currentStocks[bandId]!==undefined)currentStocks[bandId]+=qty;
       }
     }
   });
@@ -805,35 +803,31 @@ function renderCalendar(){
   const grid=document.getElementById('calendarGrid');
   const weekdays=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
   let html=weekdays.map(w=>`<div class="calendar-weekday">${w}</div>`).join('');
-  
   for(let i=0;i<startWeekday;i++)html+='<div class="calendar-cell empty"></div>';
 
   for(let day=1;day<=daysInMonth;day++){
     const date=new Date(year,month,day);
     const isToday=date.getTime()===today.getTime();
     const isPast=date<today;
-    
     let totalNeeded=0;
-    forecasts.forEach(f=>{totalNeeded+=f.perDay});
+    Object.values(bandPerDay).forEach(v=>totalNeeded+=v);
     totalNeeded=Math.round(totalNeeded*10)/10;
-
     const dayStocks={};
     let anyLow=false;
-    forecasts.forEach(f=>{
-      const startOfDay=currentStocks[f.group.bandId];
-      const endOfDay=startOfDay-f.perDay;
-      dayStocks[f.group.bandId]=endOfDay;
+    for(const bandId of Object.keys(bandPerDay)){
+      const startOfDay=currentStocks[bandId];
+      const endOfDay=startOfDay-bandPerDay[bandId];
+      dayStocks[bandId]=endOfDay;
       if(endOfDay<LOW_STOCK_THRESHOLD)anyLow=true;
-    });
-
-    forecasts.forEach(f=>{currentStocks[f.group.bandId]=dayStocks[f.group.bandId]});
-
+    }
+    for(const bandId of Object.keys(bandPerDay)){
+      currentStocks[bandId]=dayStocks[bandId];
+    }
     const stockStr=Object.values(dayStocks).map(v=>Math.max(0,Math.round(v))).join('/');
     const classes=['calendar-cell'];
     if(isToday)classes.push('today');
     if(isPast)classes.push('past');
     if(anyLow)classes.push('low-stock');
-
     html+=`
       <div class="${classes.join(' ')}">
         <div class="day-num">${day}</div>
@@ -843,116 +837,18 @@ function renderCalendar(){
     `;
   }
   grid.innerHTML=html;
-
   renderForecast();
 }
 
 function renderForecast(){
   const container=document.getElementById('forecastContainer');
-  if(state.settings.groups.length===0){container.innerHTML='';return}
-
-  const forecasts=state.settings.groups.map(group=>{
-    const band=state.settings.bands.find(b=>b.id===group.bandId);
-    if(!band)return null;
-    const qty=getGroupQuantity(group);
-    const changesPerDay=24/group.periodHours;
-    const perDay=qty*changesPerDay;
-    const daysLeft=perDay>0?Math.floor(band.remaining/perDay):Infinity;
-    const thresholdDays=Math.ceil(group.periodHours/24)+DELIVERY_LAG_DAYS;
-    const orderUrgently=daysLeft<thresholdDays;
-    const orderDays=Math.max(0,daysLeft-DELIVERY_LAG_DAYS);
-    return{group,band,perDay,daysLeft,thresholdDays,orderUrgently,orderDays};
-  }).filter(Boolean);
-
-  container.innerHTML=forecasts.map(f=>{
-    let cls='ok';let icon='✓';let statusText='Запас достаточный';
-    if(f.orderUrgently){cls='danger';icon='🚨';statusText='СРОЧНО закажите!'}
-    else if(f.band.remaining<LOW_STOCK_THRESHOLD){cls='';icon='⚠️';statusText='Закажите в ближайшие '+f.orderDays+' дн.'}
-
-    const daysStr=f.daysLeft===Infinity?'∞':f.daysLeft;
-    return`
-      <div class="forecast-card ${cls}">
-        <div class="forecast-row">
-          <span style="display:flex;align-items:center;gap:6px">
-            <span style="width:10px;height:10px;border-radius:50%;background:${f.band.color}"></span>
-            <b>${escapeHtml(f.group.name)}</b>
-          </span>
-          <span>${icon}</span>
-        </div>
-        <div class="forecast-row"><span>Остаток</span><span class="val">${f.band.remaining} шт</span></div>
-        <div class="forecast-row"><span>Расход</span><span class="val">${f.perDay.toFixed(1)} шт/день</span></div>
-        <div class="forecast-row"><span>Хватит на</span><span class="val">${daysStr} ${f.daysLeft!==Infinity?pluralize(f.daysLeft,'день','дня','дней'):''}</span></div>
-        <div class="forecast-row"><span>Заказать до</span><span class="val">${f.orderUrgently?'СЕГОДНЯ':'через '+f.orderDays+' дн.'}</span></div>
-        <div style="font-size:11px;color:#78350f;margin-top:6px;line-height:1.3">${statusText}</div>
-      </div>
-    `;
-  }).join('');
-}
-
-// ============ СКЛАД ============
-function renderStock(){
-  const list=document.getElementById('stockList');
-  if(state.settings.bands.length===0){
-    list.innerHTML='<div class="empty-state"><div class="empty-state-icon">📦</div><div>Добавьте виды тяг в настройках</div></div>';
-    document.getElementById('stockForecast').innerHTML='';
-    return;
-  }
-
-  list.innerHTML=state.settings.bands.map(band=>{
-    // Считаем общий расход по всем группам
-    let totalPerDay=0;
-    state.settings.groups.forEach(group=>{
-      if(group.bandId===band.id){
-        const qty=getGroupQuantity(group);
-        totalPerDay+=qty*(24/group.periodHours);
-      }
-    });
-    const daysLeft=totalPerDay>0?Math.floor(band.remaining/totalPerDay):Infinity;
-    const pct=band.totalPacks*band.packSize>0?Math.max(0,Math.min(100,(band.remaining/(band.totalPacks*band.packSize))*100)):0;
-    const low=band.remaining<LOW_STOCK_THRESHOLD;
-
-    return`
-      <div class="stock-card">
-        <div class="stock-header">
-          <div class="stock-dot" style="background:${band.color}"></div>
-          <div class="stock-name">${escapeHtml(band.name)}</div>
-          <div class="stock-remaining ${low?'low':''}">${band.remaining} шт</div>
-        </div>
-        <div class="stock-stats">
-          <div class="stock-stat">
-            <div class="val">${band.totalPacks*band.packSize}</div>
-            <div class="lbl">Всего</div>
-          </div>
-          <div class="stock-stat">
-            <div class="val">${totalPerDay.toFixed(1)}</div>
-            <div class="lbl">Расход/день</div>
-          </div>
-          <div class="stock-stat">
-            <div class="val">${daysLeft===Infinity?'∞':daysLeft}</div>
-            <div class="lbl">Дней хватит</div>
-          </div>
-        </div>
-        <div class="progress-bar" style="background:var(--border)">
-          <div class="progress-fill" style="width:${pct}%;background:${low?'var(--danger)':'var(--primary)'}"></div>
-        </div>
-        <div class="pack-info">
-          <div><div class="label">Пачка</div><div class="val">${band.packSize} шт</div></div>
-          <div><div class="label">Цена</div><div class="val">${band.packCost} ₽</div></div>
-          <div><div class="label">Пачек</div><div class="val">${band.totalPacks}</div></div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  // Прогноз
-  const forecast=document.getElementById('stockForecast');
+  if(state.settings.bands.length===0){container.innerHTML='';return}
   const forecasts=state.settings.bands.map(band=>{
     let totalPerDay=0;
     state.settings.groups.forEach(group=>{
-      if(group.bandId===band.id){
-        const qty=getGroupQuantity(group);
-        totalPerDay+=qty*(24/group.periodHours);
-      }
+      const usage=getGroupBandUsage(group);
+      const qty=usage[band.id]||0;
+      if(qty>0)totalPerDay+=qty*(24/group.periodHours);
     });
     const daysLeft=totalPerDay>0?Math.floor(band.remaining/totalPerDay):Infinity;
     const thresholdDays=DELIVERY_LAG_DAYS+7;
@@ -960,18 +856,17 @@ function renderStock(){
     const orderDays=Math.max(0,daysLeft-DELIVERY_LAG_DAYS);
     return{band,totalPerDay,daysLeft,orderUrgently,orderDays};
   });
-
-  forecast.innerHTML=forecasts.map(f=>{
+  container.innerHTML=forecasts.map(f=>{
     let cls='ok';let icon='✓';let statusText='Запас достаточный';
     if(f.orderUrgently){cls='danger';icon='🚨';statusText='СРОЧНО закажите!'}
     else if(f.band.remaining<LOW_STOCK_THRESHOLD){cls='';icon='⚠️';statusText='Закажите в ближайшие '+f.orderDays+' дн.'}
-
     const daysStr=f.daysLeft===Infinity?'∞':f.daysLeft;
+    const isWhite=f.band.color==='#ffffff';
     return`
       <div class="forecast-card ${cls}">
         <div class="forecast-row">
           <span style="display:flex;align-items:center;gap:6px">
-            <span style="width:10px;height:10px;border-radius:50%;background:${f.band.color}"></span>
+            <span style="width:10px;height:10px;border-radius:50%;background:${f.band.color};${isWhite?'border:1px solid #cbd5e1':''}"></span>
             <b>${escapeHtml(f.band.name)}</b>
           </span>
           <span>${icon}</span>
@@ -986,35 +881,138 @@ function renderStock(){
   }).join('');
 }
 
+// ============ СКЛАД ============
+function renderStock(){
+  const list=document.getElementById('stockList');
+  if(state.settings.bands.length===0){
+    list.innerHTML='<div class="empty-state"><div class="empty-state-icon">📦</div><div>Добавьте виды тяг в настройках</div></div>';
+    document.getElementById('stockForecast').innerHTML='';
+    return;
+  }
+  list.innerHTML=state.settings.bands.map(band=>{
+    let totalPerDay=0;
+    state.settings.groups.forEach(group=>{
+      const usage=getGroupBandUsage(group);
+      const qty=usage[band.id]||0;
+      if(qty>0)totalPerDay+=qty*(24/group.periodHours);
+    });
+    const daysLeft=totalPerDay>0?Math.floor(band.remaining/totalPerDay):Infinity;
+    const pct=band.totalPacks*band.packSize>0?Math.max(0,Math.min(100,(band.remaining/(band.totalPacks*band.packSize))*100)):0;
+    const low=band.remaining<LOW_STOCK_THRESHOLD;
+    const isWhite=band.color==='#ffffff';
+    return`
+      <div class="stock-card">
+        <div class="stock-header">
+          <div class="stock-dot" style="background:${band.color};${isWhite?'border:1px solid #cbd5e1;box-shadow:none':''}"></div>
+          <div class="stock-name">${escapeHtml(band.name)}</div>
+          <div class="stock-remaining ${low?'low':''}">${band.remaining} шт</div>
+        </div>
+        <div class="stock-stats">
+          <div class="stock-stat"><div class="val">${band.totalPacks*band.packSize}</div><div class="lbl">Всего</div></div>
+          <div class="stock-stat"><div class="val">${totalPerDay.toFixed(1)}</div><div class="lbl">Расход/день</div></div>
+          <div class="stock-stat"><div class="val">${daysLeft===Infinity?'∞':daysLeft}</div><div class="lbl">Дней хватит</div></div>
+        </div>
+        <div class="progress-bar" style="background:var(--border)">
+          <div class="progress-fill" style="width:${pct}%;background:${low?'var(--danger)':'var(--primary)'}"></div>
+        </div>
+        <div class="pack-info">
+          <div><div class="label">Пачка</div><div class="val">${band.packSize} шт</div></div>
+          <div><div class="label">Цена</div><div class="val">${band.packCost} ₽</div></div>
+          <div><div class="label">Пачек</div><div class="val">${band.totalPacks}</div></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const forecast=document.getElementById('stockForecast');
+  const forecasts=state.settings.bands.map(band=>{
+    let totalPerDay=0;
+    state.settings.groups.forEach(group=>{
+      const usage=getGroupBandUsage(group);
+      const qty=usage[band.id]||0;
+      if(qty>0)totalPerDay+=qty*(24/group.periodHours);
+    });
+    const daysLeft=totalPerDay>0?Math.floor(band.remaining/totalPerDay):Infinity;
+    const thresholdDays=DELIVERY_LAG_DAYS+7;
+    const orderUrgently=daysLeft<thresholdDays;
+    const orderDays=Math.max(0,daysLeft-DELIVERY_LAG_DAYS);
+    return{band,totalPerDay,daysLeft,orderUrgently,orderDays};
+  });
+  forecast.innerHTML=forecasts.map(f=>{
+    let cls='ok';let icon='✓';let statusText='Запас достаточный';
+    if(f.orderUrgently){cls='danger';icon='🚨';statusText='СРОЧНО закажите!'}
+    else if(f.band.remaining<LOW_STOCK_THRESHOLD){cls='';icon='⚠️';statusText='Закажите в ближайшие '+f.orderDays+' дн.'}
+    const daysStr=f.daysLeft===Infinity?'∞':f.daysLeft;
+    const isWhite=f.band.color==='#ffffff';
+    return`
+      <div class="forecast-card ${cls}">
+        <div class="forecast-row">
+          <span style="display:flex;align-items:center;gap:6px">
+            <span style="width:10px;height:10px;border-radius:50%;background:${f.band.color};${isWhite?'border:1px solid #cbd5e1':''}"></span>
+            <b>${escapeHtml(f.band.name)}</b>
+          </span>
+          <span>${icon}</span>
+        </div>
+        <div class="forecast-row"><span>Остаток</span><span class="val">${f.band.remaining} шт</span></div>
+        <div class="forecast-row"><span>Расход</span><span class="val">${f.totalPerDay.toFixed(1)} шт/день</span></div>
+        <div class="forecast-row"><span>Хватит на</span><span class="val">${daysStr} ${f.daysLeft!==Infinity?pluralize(f.daysLeft,'день','дня','дней'):''}</span></div>
+        <div class="forecast-row"><span>Заказать до</span><span class="val">${f.orderUrgently?'СЕГОДНЯ':'через '+f.orderDays+' дн.'}</span></div>
+        <div style="font-size:11px;color:#78350f;margin-top:6px;line-height:1.3">${statusText}</div>
+      </div>
+    `;
+  }).join('');
+}
+
 // ============ КОНСТРУКТОР ============
 function renderConstructorPage(){
-  const select=document.getElementById('constructorGroup');
+  const groupSelect=document.getElementById('constructorGroup');
+  const bandSelect=document.getElementById('constructorBand');
+  
   if(state.settings.groups.length===0){
-    select.innerHTML='<option value="">Сначала создайте группу</option>';
-    document.getElementById('constructorSvg').innerHTML='<text x="270" y="160" text-anchor="middle" font-size="14" fill="#64748b" font-family="sans-serif">Создайте группу в настройках</text>';
+    groupSelect.innerHTML='<option value="">Сначала создайте группу</option>';
+    bandSelect.innerHTML='<option value="">—</option>';
+    renderConstructorSvg();
     document.getElementById('schemeList').innerHTML='';
     return;
   }
   
-  const currentVal=select.value;
-  select.innerHTML=state.settings.groups.map(g=>`<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
-  if(currentVal&&state.settings.groups.find(g=>g.id===currentVal)){
-    select.value=currentVal;
+  const currentGroupVal=groupSelect.value;
+  groupSelect.innerHTML=state.settings.groups.map(g=>`<option value="${g.id}">${escapeHtml(g.name)}</option>`).join('');
+  if(currentGroupVal&&state.settings.groups.find(g=>g.id===currentGroupVal)){
+    groupSelect.value=currentGroupVal;
   }
-  renderConstructor();
+  
+  // Band select
+  if(state.settings.bands.length===0){
+    bandSelect.innerHTML='<option value="">Сначала добавьте вид тяг</option>';
+  }else{
+    bandSelect.innerHTML=state.settings.bands.map(b=>`<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+    if(!constructorBandId||!state.settings.bands.find(b=>b.id===constructorBandId)){
+      constructorBandId=state.settings.bands[0].id;
+    }
+    bandSelect.value=constructorBandId;
+  }
+  
+  renderConstructorSvg();
+  renderSchemeList();
+  updateConstructorInfo();
 }
 
-function renderConstructor(){
+function onGroupChange(){
+  currentPath=[];
+  renderConstructorSvg();
+  renderSchemeList();
+  updateConstructorInfo();
+}
+
+function onConstructorBandChange(){
+  constructorBandId=document.getElementById('constructorBand').value;
+}
+
+function renderConstructorSvg(){
+  const svg=document.getElementById('constructorSvg');
   const groupId=document.getElementById('constructorGroup').value;
   const group=state.settings.groups.find(g=>g.id===groupId);
-  if(!group){
-    document.getElementById('constructorSvg').innerHTML='';
-    document.getElementById('schemeList').innerHTML='';
-    return;
-  }
-
-  const svg=document.getElementById('constructorSvg');
-  const W=540,H=320;
   
   let html=`
     <defs>
@@ -1023,84 +1021,84 @@ function renderConstructor(){
         <stop offset="1" stop-color="#fca5a5"/>
       </linearGradient>
     </defs>
+    <rect width="540" height="320" fill="#f8fafc" rx="8"/>
     <path d="M 20 70 Q 270 30 520 70 L 520 110 Q 270 80 20 110 Z" fill="url(#jawGrad)" stroke="#991b1b" stroke-width="1.5" opacity="0.6"/>
     <path d="M 20 210 Q 270 250 520 210 L 520 250 Q 270 280 20 250 Z" fill="url(#jawGrad)" stroke="#991b1b" stroke-width="1.5" opacity="0.6"/>
-    <text x="270" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b" font-family="sans-serif">ВЕРХНЯЯ ЧЕЛЮСТЬ (18 зубов)</text>
-    <text x="270" y="310" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b" font-family="sans-serif">НИЖНЯЯ ЧЕЛЮСТЬ (18 зубов)</text>
-    <text x="10" y="160" font-size="10" fill="#64748b" font-family="sans-serif">Л</text>
+    <text x="270" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b" font-family="sans-serif">ВЕРХНЯЯ ЧЕЛЮСТЬ</text>
+    <text x="270" y="310" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b" font-family="sans-serif">НИЖНЯЯ ЧЕЛЮСТЬ</text>
+    <text x="8" y="160" font-size="10" fill="#64748b" font-family="sans-serif">Л</text>
     <text x="525" y="160" font-size="10" fill="#64748b" font-family="sans-serif">П</text>
   `;
 
-  // Сохранённые схемы
-  const band=state.settings.bands.find(b=>b.id===group.bandId);
-  const color=band?.color||'#f472b6';
+  if(!group){
+    svg.innerHTML=html+`<text x="270" y="160" text-anchor="middle" font-size="13" fill="#64748b" font-family="sans-serif">Выберите группу</text>`;
+    return;
+  }
+
+  // Сохранённые схемы — рисуем линии цветом их band
   (group.schemes||[]).forEach(scheme=>{
     if(scheme.points.length<2)return;
+    const color=getBandColor(scheme.bandId);
     for(let i=0;i<scheme.points.length-1;i++){
       const p1=TEETH_MAP[scheme.points[i]];
       const p2=TEETH_MAP[scheme.points[i+1]];
       if(p1&&p2){
-        html+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>`;
+        html+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>`;
+        if(color==='#ffffff'){
+          html+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" opacity="0.6"/>`;
+        }
       }
     }
   });
 
   // Текущая цепочка
+  const currentColor=getBandColor(constructorBandId);
   if(currentPath.length>0){
     for(let i=0;i<currentPath.length-1;i++){
       const p1=TEETH_MAP[currentPath[i]];
       const p2=TEETH_MAP[currentPath[i+1]];
       if(p1&&p2){
-        html+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="${color}" stroke-width="3" stroke-linecap="round" stroke-dasharray="5,5"/>`;
+        html+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="${currentColor}" stroke-width="3" stroke-linecap="round" stroke-dasharray="6,4"/>`;
+        if(currentColor==='#ffffff'){
+          html+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="6,4"/>`;
+        }
       }
     }
   }
 
-  // Точки зубов
   const usedPoints=new Set();
   (group.schemes||[]).forEach(s=>s.points.forEach(p=>usedPoints.add(p)));
-  currentPath.forEach(p=>usedPoints.add(p));
 
   TEETH.forEach(tooth=>{
     const isInCurrentPath=currentPath.includes(tooth.id);
     const isUsed=usedPoints.has(tooth.id);
     const fill=isInCurrentPath?'#f59e0b':isUsed?'#10b981':'#ffffff';
-    const stroke=isInCurrentPath?'#d97706':isUsed?'#059669':'#64748b';
-    html+=`<circle class="tooth-point ${isInCurrentPath?'in-path':isUsed?'used':''}" cx="${tooth.x}" cy="${tooth.y}" r="8" fill="${fill}" stroke="${stroke}" stroke-width="2" data-key="${tooth.id}"/>`;
+    const stroke=isInCurrentPath?'#b45309':isUsed?'#047857':'#64748b';
+    const r=isInCurrentPath?10:8;
+    html+=`<circle class="tooth-point" cx="${tooth.x}" cy="${tooth.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+    if(tooth.index===1||tooth.index===9||tooth.index===18){
+      const yOff=tooth.jaw==='upper'?-16:22;
+      html+=`<text x="${tooth.x}" y="${tooth.y+yOff}" text-anchor="middle" font-size="9" fill="#64748b" font-family="sans-serif" pointer-events="none">${tooth.index}</text>`;
+    }
   });
 
-  // Подписи
-  [1,9,18].forEach(idx=>{
-    const up=TEETH_MAP['U'+idx];
-    const lo=TEETH_MAP['L'+idx];
-    if(up)html+=`<text x="${up.x}" y="${up.y-14}" text-anchor="middle" font-size="9" fill="#64748b" font-family="sans-serif">${idx}</text>`;
-    if(lo)html+=`<text x="${lo.x}" y="${lo.y+22}" text-anchor="middle" font-size="9" fill="#64748b" font-family="sans-serif">${idx}</text>`;
+  TEETH.forEach(tooth=>{
+    html+=`<circle class="tooth-hit" cx="${tooth.x}" cy="${tooth.y}" r="16" data-key="${tooth.id}"/>`;
   });
 
   svg.innerHTML=html;
 
-  svg.querySelectorAll('.tooth-point').forEach(el=>{
-    el.addEventListener('click',()=>handlePointClick(el.dataset.key));
+  svg.querySelectorAll('.tooth-hit').forEach(el=>{
+    el.addEventListener('click',(e)=>{
+      e.stopPropagation();
+      handlePointClick(el.dataset.key);
+    });
+    el.addEventListener('touchend',(e)=>{
+      e.preventDefault();
+      e.stopPropagation();
+      handlePointClick(el.dataset.key);
+    },{passive:false});
   });
-
-  document.getElementById('currentPathCount').textContent=currentPath.length;
-  document.getElementById('totalPathsCount').textContent=(group.schemes||[]).length;
-
-  // Список схем
-  const list=document.getElementById('schemeList');
-  if((group.schemes||[]).length===0){
-    list.innerHTML='<div style="text-align:center;padding:10px;color:var(--muted);font-size:12px">Нет сохранённых схем</div>';
-  }else{
-    list.innerHTML=group.schemes.map((s,i)=>`
-      <div class="scheme-item">
-        <input type="text" class="name-input" value="${escapeHtml(s.name||'Схема '+(i+1))}" onchange="updateSchemeName(${i},this.value)">
-        <div class="points">
-          ${s.points.map((p,j)=>`<span class="point">${p}</span>${j<s.points.length-1?'<span class="arrow">→</span>':''}`).join('')}
-        </div>
-        <button class="remove" onclick="removeScheme(${i})">×</button>
-      </div>
-    `).join('');
-  }
 }
 
 function handlePointClick(key){
@@ -1118,23 +1116,30 @@ function handlePointClick(key){
     const tooth=TEETH_MAP[key];
     const mirrorIdx=19-tooth.index;
     const mirrorKey=(tooth.jaw==='upper'?'U':'L')+mirrorIdx;
-    if(!currentPath.includes(mirrorKey)&&mirrorKey!==key){
+    if(!currentPath.includes(mirrorKey)&&mirrorKey!==key&&currentPath.length<6){
       currentPath.push(mirrorKey);
     }
   }
 
-  renderConstructor();
+  renderConstructorSvg();
+  updateConstructorInfo();
 }
 
 function undoPoint(){
   if(currentPath.length===0)return;
   if(constructorSymmetric&&currentPath.length>=2){
-    currentPath.pop();
-    currentPath.pop();
+    currentPath.pop();currentPath.pop();
   }else{
     currentPath.pop();
   }
-  renderConstructor();
+  renderConstructorSvg();
+  updateConstructorInfo();
+}
+
+function clearCurrentPath(){
+  currentPath=[];
+  renderConstructorSvg();
+  updateConstructorInfo();
 }
 
 function finishPath(){
@@ -1146,12 +1151,13 @@ function finishPath(){
   const group=state.settings.groups.find(g=>g.id===groupId);
   if(!group)return;
   if(!group.schemes)group.schemes=[];
-  
   const id='s'+Date.now();
-  group.schemes.push({id,name:'Схема '+(group.schemes.length+1),points:[...currentPath]});
+  group.schemes.push({id,name:'Схема '+(group.schemes.length+1),bandId:constructorBandId,points:[...currentPath]});
   currentPath=[];
   saveState();
-  renderConstructor();
+  renderConstructorSvg();
+  renderSchemeList();
+  updateConstructorInfo();
   showToast('✓ Тяга добавлена');
 }
 
@@ -1164,13 +1170,25 @@ function updateSchemeName(idx,name){
   }
 }
 
+function updateSchemeBand(idx,bandId){
+  const groupId=document.getElementById('constructorGroup').value;
+  const group=state.settings.groups.find(g=>g.id===groupId);
+  if(group&&group.schemes[idx]){
+    group.schemes[idx].bandId=bandId;
+    saveState();
+    renderConstructorSvg();
+  }
+}
+
 function removeScheme(idx){
   const groupId=document.getElementById('constructorGroup').value;
   const group=state.settings.groups.find(g=>g.id===groupId);
   if(group){
     group.schemes.splice(idx,1);
     saveState();
-    renderConstructor();
+    renderConstructorSvg();
+    renderSchemeList();
+    updateConstructorInfo();
   }
 }
 
@@ -1179,12 +1197,38 @@ function toggleSymmetry(){
   document.getElementById('symSwitch').classList.toggle('on',constructorSymmetric);
 }
 
-function saveSchemes(){
-  saveState();
-  showToast('✓ Схемы сохранены');
+function updateConstructorInfo(){
+  document.getElementById('currentPathCount').textContent=currentPath.length;
+  const groupId=document.getElementById('constructorGroup').value;
+  const group=state.settings.groups.find(g=>g.id===groupId);
+  document.getElementById('totalPathsCount').textContent=group?(group.schemes||[]).length:0;
 }
 
-// ============ ШПАРГАЛКА ============
+function renderSchemeList(){
+  const groupId=document.getElementById('constructorGroup').value;
+  const group=state.settings.groups.find(g=>g.id===groupId);
+  const list=document.getElementById('schemeList');
+  if(!group||(group.schemes||[]).length===0){
+    list.innerHTML='<div style="text-align:center;padding:10px;color:var(--muted);font-size:12px">Нет сохранённых схем</div>';
+    return;
+  }
+  const bandOptions=state.settings.bands.map(b=>`<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+  list.innerHTML=group.schemes.map((s,i)=>`
+    <div class="scheme-item">
+      <div class="scheme-item-row">
+        <input type="text" class="name-input" value="${escapeHtml(s.name||'Схема '+(i+1))}" oninput="updateSchemeName(${i},this.value)">
+        <select class="band-select" onchange="updateSchemeBand(${i},this.value)">
+          ${state.settings.bands.map(b=>`<option value="${b.id}" ${b.id===s.bandId?'selected':''}>${escapeHtml(b.name)}</option>`).join('')}
+        </select>
+        <button class="remove" onclick="removeScheme(${i})">×</button>
+      </div>
+      <div class="points">
+        ${s.points.map((p,j)=>`<span class="point">${p}</span>${j<s.points.length-1?'<span class="arrow">→</span>':''}`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
 function switchCheatTab(tab){
   currentCheatTab=tab;
   document.querySelectorAll('.cheat-tab').forEach(t=>t.classList.remove('active'));
@@ -1194,29 +1238,26 @@ function switchCheatTab(tab){
 
 function renderCheat(){
   const container=document.getElementById('cheatContent');
-  
   if(currentCheatTab==='active'){
     const schemes=[];
     state.settings.groups.forEach(group=>{
-      const band=state.settings.bands.find(b=>b.id===group.bandId);
       (group.schemes||[]).forEach(scheme=>{
-        schemes.push({scheme,group,band});
+        schemes.push({scheme,group});
       });
     });
-
     if(schemes.length===0){
       container.innerHTML='<div class="empty-state"><div class="empty-state-icon">📋</div><div>Нет активных схем.<br>Создайте в конструкторе.</div></div>';
       return;
     }
-
-    container.innerHTML=schemes.map(({scheme,group,band})=>{
-      const svg=renderSchemeSvg(scheme.points,band?.color||'#f472b6');
+    container.innerHTML=schemes.map(({scheme,group})=>{
+      const color=getBandColor(scheme.bandId);
+      const svg=renderSchemeSvg(scheme.points,color);
       return`
         <div class="cheat-card">
           <div class="cheat-img">${svg}</div>
           <div class="cheat-body">
             <div class="cheat-title">${escapeHtml(scheme.name||'Схема')}</div>
-            <div class="cheat-meta">Группа: ${escapeHtml(group.name)} · Период: ${group.periodHours}ч</div>
+            <div class="cheat-meta">Группа: ${escapeHtml(group.name)} · Период: ${group.periodHours}ч · Вид: ${escapeHtml(getBandName(scheme.bandId))}</div>
             <div class="cheat-points">
               ${scheme.points.map(p=>`<span class="cheat-point">${p}</span>`).join('')}
             </div>
@@ -1232,7 +1273,6 @@ function renderCheat(){
       container.innerHTML='<div class="empty-state"><div class="empty-state-icon">📦</div><div>Архив пуст</div></div>';
       return;
     }
-
     container.innerHTML=state.archive.map((item,idx)=>{
       const svg=renderSchemeSvg(item.points,item.color||'#94a3b8');
       return`
@@ -1240,7 +1280,7 @@ function renderCheat(){
           <div class="cheat-img">${svg}</div>
           <div class="cheat-body">
             <div class="cheat-title">${escapeHtml(item.name||'Схема')}<span class="archived-badge">Архив</span></div>
-            <div class="cheat-meta">Архивировано: ${new Date(item.archivedAt).toLocaleDateString('ru-RU')}</div>
+            <div class="cheat-meta">Архивировано: ${new Date(item.archivedAt).toLocaleDateString('ru-RU')}${item.groupName?' · Группа: '+escapeHtml(item.groupName):''}</div>
             <div class="cheat-points">
               ${item.points.map(p=>`<span class="cheat-point">${p}</span>`).join('')}
             </div>
@@ -1255,29 +1295,27 @@ function renderCheat(){
 }
 
 function renderSchemeSvg(points,color){
+  const isWhite=color==='#ffffff';
   let svg=`<svg viewBox="0 0 540 320" xmlns="http://www.w3.org/2000/svg">
-    <defs><linearGradient id="jg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fecaca"/><stop offset="1" stop-color="#fca5a5"/></linearGradient></defs>
     <rect width="540" height="320" fill="#f0f9ff" rx="8"/>
-    <path d="M 20 70 Q 270 30 520 70 L 520 110 Q 270 80 20 110 Z" fill="url(#jg)" stroke="#991b1b" stroke-width="1.5" opacity="0.6"/>
-    <path d="M 20 210 Q 270 250 520 210 L 520 250 Q 270 280 20 250 Z" fill="url(#jg)" stroke="#991b1b" stroke-width="1.5" opacity="0.6"/>`;
-  
+    <path d="M 20 70 Q 270 30 520 70 L 520 110 Q 270 80 20 110 Z" fill="#fecaca" stroke="#991b1b" stroke-width="1.5" opacity="0.6"/>
+    <path d="M 20 210 Q 270 250 520 210 L 520 250 Q 270 280 20 250 Z" fill="#fecaca" stroke="#991b1b" stroke-width="1.5" opacity="0.6"/>`;
   if(points.length>=2){
     for(let i=0;i<points.length-1;i++){
       const p1=TEETH_MAP[points[i]];
       const p2=TEETH_MAP[points[i+1]];
       if(p1&&p2){
         svg+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`;
+        if(isWhite)svg+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>`;
       }
     }
   }
-
   TEETH.forEach(tooth=>{
     const isActive=points.includes(tooth.id);
     const fill=isActive?color:'#ffffff';
-    const stroke=isActive?'#000':'#94a3b8';
+    const stroke=isActive?(isWhite?'#64748b':'#000'):'#94a3b8';
     svg+=`<circle cx="${tooth.x}" cy="${tooth.y}" r="6" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
   });
-
   svg+=`</svg>`;
   return svg;
 }
@@ -1287,15 +1325,8 @@ function archiveScheme(groupId,schemeId){
   if(!group)return;
   const schemeIdx=group.schemes.findIndex(s=>s.id===schemeId);
   if(schemeIdx===-1)return;
-  
   const scheme=group.schemes[schemeIdx];
-  const band=state.settings.bands.find(b=>b.id===group.bandId);
-  state.archive.push({
-    ...scheme,
-    color:band?.color||'#94a3b8',
-    groupName:group.name,
-    archivedAt:Date.now()
-  });
+  state.archive.push({...scheme,color:getBandColor(scheme.bandId),groupName:group.name,archivedAt:Date.now()});
   group.schemes.splice(schemeIdx,1);
   saveState();
   renderCheat();
@@ -1309,18 +1340,18 @@ function deleteArchived(idx){
   renderCheat();
 }
 
-// ============ НАСТРОЙКИ ============
+// ============ НАСТРОЙКИ (с автосохранением) ============
 function renderSettings(){
   document.getElementById('startDate').value=state.settings.startDate||'';
   document.getElementById('endDate').value=state.settings.endDate||'';
   
-  // Группы
   const groupsContainer=document.getElementById('groupsSettings');
   if(state.settings.groups.length===0){
     groupsContainer.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Нет групп</div>';
   }else{
     groupsContainer.innerHTML=state.settings.groups.map(group=>{
-      const band=state.settings.bands.find(b=>b.id===group.bandId);
+      const usage=getGroupBandUsage(group);
+      const bandsSummary=Object.keys(usage).map(bid=>getBandName(bid)+' ('+usage[bid]+')').join(', ')||'нет схем';
       return`
         <div class="band-item">
           <div class="band-item-header">
@@ -1329,69 +1360,106 @@ function renderSettings(){
             <button class="band-remove" onclick="openGroupModal('${group.id}')">⚙</button>
           </div>
           <div style="font-size:12px;color:var(--muted)">
-            Период: ${group.periodHours}ч · Тяг: ${(group.schemes||[]).length} · Вид: ${escapeHtml(band?.name||'не указан')}
+            Период: ${group.periodHours}ч · Тяг: ${(group.schemes||[]).length}<br>
+            Виды: ${escapeHtml(bandsSummary)}
           </div>
         </div>
       `;
     }).join('');
   }
-
-  // Виды тяг
+  
   const bandsContainer=document.getElementById('bandsSettings');
   if(state.settings.bands.length===0){
     bandsContainer.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Добавьте первый вид тяг</div>';
     return;
   }
   
-  bandsContainer.innerHTML=state.settings.bands.map(band=>`
-    <div class="band-item" data-id="${band.id}">
-      <div class="band-item-header">
-        <div class="band-dot" style="background:${band.color}"></div>
-        <input type="text" class="form-input" value="${escapeHtml(band.name)}" data-field="name" style="flex:1;padding:6px 10px;font-size:14px;font-weight:600">
-        <button class="band-remove" onclick="removeBand('${band.id}')">×</button>
+  bandsContainer.innerHTML=state.settings.bands.map(band=>{
+    const isWhite=band.color==='#ffffff';
+    return`
+      <div class="band-item" data-id="${band.id}">
+        <div class="band-item-header">
+          <div class="band-dot" style="background:${band.color};${isWhite?'border:1px solid #cbd5e1;box-shadow:none':''}"></div>
+          <input type="text" class="form-input" value="${escapeHtml(band.name)}" data-field="name" oninput="autoSaveBand('${band.id}','name',this.value)" style="flex:1;padding:6px 10px;font-size:14px;font-weight:600">
+          <button class="band-remove" onclick="removeBand('${band.id}')">×</button>
+        </div>
+        <div class="form-row">
+          <div>
+            <label class="form-label">Размер пачки</label>
+            <select class="form-select" data-field="packSize" onchange="autoSaveBand('${band.id}','packSize',this.value)">
+              <option value="50" ${band.packSize==50?'selected':''}>50 шт</option>
+              <option value="100" ${band.packSize==100?'selected':''}>100 шт</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Цена пачки (₽)</label>
+            <input type="number" class="form-input" value="${band.packCost}" data-field="packCost" oninput="autoSaveBand('${band.id}','packCost',this.value)" min="0" step="10">
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:8px">
+          <div>
+            <label class="form-label">Кол-во пачек</label>
+            <input type="number" class="form-input" value="${band.totalPacks}" data-field="totalPacks" oninput="autoSaveBand('${band.id}','totalPacks',this.value)" min="0" step="1">
+          </div>
+          <div>
+            <label class="form-label">Остаток (шт)</label>
+            <input type="number" class="form-input" value="${band.remaining}" data-field="remaining" oninput="autoSaveBand('${band.id}','remaining',this.value)" min="0" step="1">
+          </div>
+        </div>
+        <div class="pack-info" id="pack-info-${band.id}">
+          <div><div class="label">Всего</div><div class="val">${band.totalPacks*band.packSize} шт</div></div>
+          <div><div class="label">Цена/шт</div><div class="val">${band.packSize>0?(band.packCost/band.packSize).toFixed(1):0} ₽</div></div>
+          <div><div class="label">Сумма</div><div class="val">${band.totalPacks*band.packCost} ₽</div></div>
+        </div>
+        <div style="margin-top:10px">
+          <label class="form-label">Цвет</label>
+          <div class="color-picker">
+            ${COLORS.map(c=>`<div class="color-option ${c===band.color?'selected':''}" style="background:${c};${c==='#ffffff'?'':''}" onclick="selectColor('${band.id}','${c}')"></div>`).join('')}
+          </div>
+        </div>
       </div>
-      <div class="form-row">
-        <div>
-          <label class="form-label">Размер пачки</label>
-          <select class="form-select" data-field="packSize">
-            <option value="50" ${band.packSize==50?'selected':''}>50 шт</option>
-            <option value="100" ${band.packSize==100?'selected':''}>100 шт</option>
-          </select>
-        </div>
-        <div>
-          <label class="form-label">Цена пачки (₽)</label>
-          <input type="number" class="form-input" value="${band.packCost}" data-field="packCost" min="0" step="10">
-        </div>
-      </div>
-      <div class="form-row" style="margin-top:8px">
-        <div>
-          <label class="form-label">Кол-во пачек</label>
-          <input type="number" class="form-input" value="${band.totalPacks}" data-field="totalPacks" min="0" step="1">
-        </div>
-        <div>
-          <label class="form-label">Остаток (шт)</label>
-          <input type="number" class="form-input" value="${band.remaining}" data-field="remaining" min="0" step="1">
-        </div>
-      </div>
-      <div class="pack-info">
+    `;
+  }).join('');
+}
+
+function autoSaveDates(){
+  state.settings.startDate=document.getElementById('startDate').value;
+  state.settings.endDate=document.getElementById('endDate').value;
+  debouncedSave();
+  const ind=document.getElementById('datesSaved');
+  if(ind){ind.classList.add('show');setTimeout(()=>ind.classList.remove('show'),1500)}
+}
+
+function autoSaveBand(bandId,field,value){
+  const band=state.settings.bands.find(b=>b.id===bandId);
+  if(!band)return;
+  if(field==='packSize'||field==='packCost'||field==='totalPacks'||field==='remaining'){
+    band[field]=parseFloat(value)||0;
+  }else{
+    band[field]=value;
+  }
+  debouncedSave();
+  
+  // Обновляем только pack-info, не весь интерфейс
+  if(['packSize','packCost','totalPacks'].includes(field)){
+    const info=document.getElementById('pack-info-'+bandId);
+    if(info){
+      info.innerHTML=`
         <div><div class="label">Всего</div><div class="val">${band.totalPacks*band.packSize} шт</div></div>
         <div><div class="label">Цена/шт</div><div class="val">${band.packSize>0?(band.packCost/band.packSize).toFixed(1):0} ₽</div></div>
         <div><div class="label">Сумма</div><div class="val">${band.totalPacks*band.packCost} ₽</div></div>
-      </div>
-      <div style="margin-top:10px">
-        <label class="form-label">Цвет</label>
-        <div class="color-picker">
-          ${COLORS.map(c=>`<div class="color-option ${c===band.color?'selected':''}" style="background:${c}" onclick="selectColor('${band.id}','${c}')"></div>`).join('')}
-        </div>
-      </div>
-    </div>
-  `).join('');
+      `;
+    }
+  }
 }
 
 function selectColor(bandId,color){
   const band=state.settings.bands.find(b=>b.id===bandId);
-  if(band)band.color=color;
-  renderSettings();
+  if(band){
+    band.color=color;
+    saveState();
+    renderSettings();
+  }
 }
 
 function addBand(){
@@ -1413,10 +1481,7 @@ function removeBand(id){
 
 function addGroup(){
   const id='g'+Date.now();
-  const defaultBandId=state.settings.bands[0]?.id||'';
-  state.settings.groups.push({
-    id,name:'Новая группа',periodHours:12,bandId:defaultBandId,schemes:[]
-  });
+  state.settings.groups.push({id,name:'Новая группа',periodHours:12,schemes:[]});
   saveState();
   renderSettings();
 }
@@ -1425,13 +1490,8 @@ function openGroupModal(groupId){
   currentEditGroupId=groupId;
   const group=state.settings.groups.find(g=>g.id===groupId);
   if(!group)return;
-  
   document.getElementById('groupNameInput').value=group.name;
   document.getElementById('groupPeriodInput').value=group.periodHours;
-  
-  const bandSelect=document.getElementById('groupBandInput');
-  bandSelect.innerHTML=state.settings.bands.map(b=>`<option value="${b.id}" ${b.id===group.bandId?'selected':''}>${escapeHtml(b.name)}</option>`).join('');
-  
   document.getElementById('groupModal').classList.add('show');
 }
 
@@ -1439,11 +1499,8 @@ function saveGroupModal(){
   if(!currentEditGroupId)return;
   const group=state.settings.groups.find(g=>g.id===currentEditGroupId);
   if(!group)return;
-  
   group.name=document.getElementById('groupNameInput').value.trim()||'Без названия';
   group.periodHours=parseInt(document.getElementById('groupPeriodInput').value)||12;
-  group.bandId=document.getElementById('groupBandInput').value;
-  
   saveState();
   document.getElementById('groupModal').classList.remove('show');
   renderSettings();
@@ -1461,27 +1518,6 @@ function deleteGroup(){
   showToast('Группа удалена');
 }
 
-function saveSettings(){
-  state.settings.startDate=document.getElementById('startDate').value;
-  state.settings.endDate=document.getElementById('endDate').value;
-  
-  document.querySelectorAll('.band-item').forEach(el=>{
-    const id=el.dataset.id;
-    const band=state.settings.bands.find(b=>b.id===id);
-    if(!band)return;
-    band.name=el.querySelector('[data-field="name"]').value.trim()||'Без названия';
-    band.packSize=parseInt(el.querySelector('[data-field="packSize"]').value)||100;
-    band.packCost=parseFloat(el.querySelector('[data-field="packCost"]').value)||0;
-    band.totalPacks=parseInt(el.querySelector('[data-field="totalPacks"]').value)||0;
-    band.remaining=parseInt(el.querySelector('[data-field="remaining"]').value)||0;
-  });
-  
-  saveState();
-  showToast('✓ Настройки сохранены');
-  setTimeout(()=>switchTab('home'),500);
-}
-
-// ============ ЭКСПОРТ/ИМПОРТ ============
 function exportData(){
   const data=JSON.stringify(state,null,2);
   const blob=new Blob([data],{type:'application/json'});
@@ -1499,7 +1535,7 @@ function importData(event){
     try{
       const data=JSON.parse(e.target.result);
       if(data.settings&&data.history!==undefined){
-        state=data;saveState();
+        state=data;migrateData();saveState();
         showToast('✓ Данные импортированы');renderHome();
       }else showToast('⚠ Неверный формат');
     }catch(err){showToast('⚠ Ошибка чтения')}
@@ -1513,10 +1549,7 @@ function resetAll(){
   localStorage.removeItem(STORAGE_KEY);location.reload();
 }
 
-// ============ УТИЛИТЫ ============
-function escapeHtml(s){
-  return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function pluralize(n,one,two,five){
   n=Math.abs(n)%100;const n1=n%10;
   if(n>10&&n<20)return five;
@@ -1531,9 +1564,13 @@ function showToast(msg){
   t._timer=setTimeout(()=>t.classList.remove('show'),2200);
 }
 
-// ============ ТИКИ ============
+// ============ ТИК ============
 function tick(){
-  if(document.getElementById('tab-home').classList.contains('active'))renderHome();
+  // Перерисовываем только главную, если она активна
+  const activeTab=document.querySelector('.tab-content.active');
+  if(activeTab&&activeTab.id==='tab-home')renderHome();
+  
+  // Проверка алармов
   state.settings.groups.forEach(group=>{
     const timer=state.timers[group.id];
     if(timer&&timer.nextChangeTime){
@@ -1552,20 +1589,10 @@ renderHome();
 setInterval(tick,1000);
 
 window.addEventListener('beforeunload',saveState);
-
-document.getElementById('timeModal').addEventListener('click',(e)=>{
-  if(e.target.id==='timeModal')closeTimeModal();
-});
-document.getElementById('groupModal').addEventListener('click',(e)=>{
-  if(e.target.id==='groupModal')document.getElementById('groupModal').classList.remove('show');
-});
-
-document.addEventListener('touchstart',()=>{
-  if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
-},{once:true});
-document.addEventListener('click',()=>{
-  if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}
-},{once:true});
+document.getElementById('timeModal').addEventListener('click',(e)=>{if(e.target.id==='timeModal')closeTimeModal()});
+document.getElementById('groupModal').addEventListener('click',(e)=>{if(e.target.id==='groupModal')document.getElementById('groupModal').classList.remove('show')});
+document.addEventListener('touchstart',()=>{if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}},{once:true});
+document.addEventListener('click',()=>{if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}},{once:true});
 </script>
 </body>
 </html>
