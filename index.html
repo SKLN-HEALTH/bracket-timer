@@ -770,12 +770,7 @@ html+=`</div>`;
 });
 container.innerHTML=html;
 
-if(newReplies>0){
-unreadTicketReplies+=newReplies;
-updateAccountBadge();
-playNotificationSound();
-sendSystemNotification('👨‍💼 Новый ответ админа',`У вас ${newReplies} новых ответов на тикеты`);
-showToast(`👨‍💼 ${newReplies} новых ответов!`);
+// ВСЕГДА обновляем lastCheckedReply до времени последнего ответа админа
 tickets.forEach(t=>{
 if(t.messages){
 t.messages.forEach(m=>{
@@ -788,6 +783,13 @@ lastCheckedReply=msgTime;
 });
 }
 });
+
+if(newReplies>0){
+unreadTicketReplies+=newReplies;
+updateAccountBadge();
+playNotificationSound();
+sendSystemNotification('👨‍💼 Новый ответ админа',`У вас ${newReplies} новых ответов на тикеты`);
+showToast(`👨‍💼 ${newReplies} новых ответов!`);
 }
 }catch(e){
 console.error('Tickets load error:',e);
