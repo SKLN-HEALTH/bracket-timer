@@ -87,13 +87,12 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .color-option{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);cursor:pointer}
 .color-option.selected{border-color:var(--text);transform:scale(1.15)}
 .constructor-wrap{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border-radius:14px;padding:12px;margin-bottom:12px}
-.constructor-svg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;position:relative;background:#fff;border-radius:10px;border:1px solid var(--border)}
-.constructor-svg{width:100%;min-width:580px;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;transform-origin:top left;transition:transform .2s ease}
-.zoom-controls{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.constructor-svg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;position:relative;background:#fff;border-radius:10px;border:1px solid var(--border);touch-action:pan-x;max-width:100%}
+.constructor-svg{width:600px;height:340px;display:block;touch-action:none;user-select:none;-webkit-user-select:none}.zoom-controls{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .zoom-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text);font-family:inherit}
 .zoom-btn:active{background:var(--bg)}
 .zoom-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
-.zoom-label{font-size:11px;color:var(--muted);margin-left:auto}.tooth-hit{cursor:pointer;fill:transparent;pointer-events:all}
+.zoom-label{font-size:11px;color:var(--muted);margin-left:auto}.tooth-hit{cursor:pointer;fill:transparent;pointer-events:all;touch-action:none}
 .tooth-point{pointer-events:none;transition:fill .15s, stroke .15s}
 .scheme-list{margin-top:10px;max-height:220px;overflow-y:auto}
 .scheme-item{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#fff;border-radius:8px;margin-bottom:4px;font-size:11px;border-left:4px solid var(--primary)}
@@ -233,6 +232,9 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <button class="zoom-btn" onclick="setZoom(1.6)">160%</button>
 <button class="zoom-btn" onclick="setZoom(2)">200%</button>
 <span class="zoom-label" id="zoomLabel">Масштаб: 100%</span>
+</div>
+  <div id="scrollHint" style="font-size:10px;color:var(--muted);text-align:center;margin-top:4px;display:none">
+← Двигайте пальцем влево-вправо →
 </div>
 <div class="constructor-svg-wrap" id="svgWrap">
 <svg id="constructorSvg" class="constructor-svg" viewBox="0 0 600 340"></svg>
@@ -1543,16 +1545,34 @@ function setZoom(z){
 currentZoom=z;
 const svg=document.getElementById('constructorSvg');
 const wrap=document.getElementById('svgWrap');
-svg.style.transform=`scale(${z})`;
+// Меняем РЕАЛЬНЫЙ размер SVG — тогда скролл работает
 svg.style.width=(600*z)+'px';
 svg.style.height=(340*z)+'px';
-wrap.style.overflowX=z>1?'auto':'hidden';
+// Убираем transform — он ломает скролл
+svg.style.transform='none';
+// Скролл всегда включён при зуме > 100%
+wrap.style.overflowX=z>=1?'auto':'hidden';
 document.getElementById('zoomLabel').textContent='Масштаб: '+Math.round(z*100)+'%';
 document.querySelectorAll('.zoom-btn').forEach(b=>b.classList.remove('active'));
 const pct=Math.round(z*100);
 document.querySelectorAll('.zoom-btn').forEach(b=>{
 if(b.textContent===pct+'%')b.classList.add('active');
+  // Показываем подсказку о скролле
+const hint=document.getElementById('scrollHint');
+if(hint){
+if(z>1){
+hint.style.display='block';
+setTimeout(()=>{hint.style.display='none'},3000);
+}else{
+hint.style.display='none';
+}
+}
 });
+// Если зум > 100%, прокручиваем в центр
+if(z>1){
+const maxScroll=wrap.scrollWidth-wrap.clientWidth;
+if(maxScroll>0)wrap.scrollLeft=maxScroll/2;
+}
 }
 function autoZoom(){
 const w=window.innerWidth-40;
@@ -1560,6 +1580,9 @@ if(w<400)setZoom(0.6);
 else if(w<500)setZoom(0.75);
 else if(w<600)setZoom(0.9);
 else setZoom(1);
+// Сбрасываем скролл в начало
+const wrap=document.getElementById('svgWrap');
+if(wrap)wrap.scrollLeft=0;
 }
 function renderConstructorSvg(){
 const svg=document.getElementById('constructorSvg');
