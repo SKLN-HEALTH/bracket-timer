@@ -87,9 +87,13 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .color-option{width:28px;height:28px;border-radius:50%;border:2px solid var(--border);cursor:pointer}
 .color-option.selected{border-color:var(--text);transform:scale(1.15)}
 .constructor-wrap{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border-radius:14px;padding:12px;margin-bottom:12px}
-.constructor-svg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.constructor-svg{width:100%;min-width:580px;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
-.tooth-hit{cursor:pointer;fill:transparent;pointer-events:all}
+.constructor-svg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;position:relative;background:#fff;border-radius:10px;border:1px solid var(--border)}
+.constructor-svg{width:100%;min-width:580px;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;transform-origin:top left;transition:transform .2s ease}
+.zoom-controls{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.zoom-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text);font-family:inherit}
+.zoom-btn:active{background:var(--bg)}
+.zoom-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.zoom-label{font-size:11px;color:var(--muted);margin-left:auto}.tooth-hit{cursor:pointer;fill:transparent;pointer-events:all}
 .tooth-point{pointer-events:none;transition:fill .15s, stroke .15s}
 .scheme-list{margin-top:10px;max-height:220px;overflow-y:auto}
 .scheme-item{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#fff;border-radius:8px;margin-bottom:4px;font-size:11px;border-left:4px solid var(--primary)}
@@ -221,7 +225,16 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 Кликайте по зубам — тяга это <b>круглая резинка</b>. Нажмите <b>"✓ Завершить"</b> — контур замкнётся.
 </div>
 <div class="constructor-wrap">
-<div class="constructor-svg-wrap">
+<div class="zoom-controls">
+<button class="zoom-btn" onclick="setZoom(0.5)">50%</button>
+<button class="zoom-btn" onclick="setZoom(0.7)">70%</button>
+<button class="zoom-btn active" onclick="setZoom(1)" id="zoom100">100%</button>
+<button class="zoom-btn" onclick="setZoom(1.3)">130%</button>
+<button class="zoom-btn" onclick="setZoom(1.6)">160%</button>
+<button class="zoom-btn" onclick="setZoom(2)">200%</button>
+<span class="zoom-label" id="zoomLabel">Масштаб: 100%</span>
+</div>
+<div class="constructor-svg-wrap" id="svgWrap">
 <svg id="constructorSvg" class="constructor-svg" viewBox="0 0 600 340"></svg>
 </div>
 <div class="sym-toggle">
@@ -1525,6 +1538,29 @@ if(!pointId)return null;
 if(target==='fdi')return pointId;
 return FDI_TO_ALT[pointId]||null;
 }
+  let currentZoom=1;
+function setZoom(z){
+currentZoom=z;
+const svg=document.getElementById('constructorSvg');
+const wrap=document.getElementById('svgWrap');
+svg.style.transform=`scale(${z})`;
+svg.style.width=(600*z)+'px';
+svg.style.height=(340*z)+'px';
+wrap.style.overflowX=z>1?'auto':'hidden';
+document.getElementById('zoomLabel').textContent='Масштаб: '+Math.round(z*100)+'%';
+document.querySelectorAll('.zoom-btn').forEach(b=>b.classList.remove('active'));
+const pct=Math.round(z*100);
+document.querySelectorAll('.zoom-btn').forEach(b=>{
+if(b.textContent===pct+'%')b.classList.add('active');
+});
+}
+function autoZoom(){
+const w=window.innerWidth-40;
+if(w<400)setZoom(0.6);
+else if(w<500)setZoom(0.75);
+else if(w<600)setZoom(0.9);
+else setZoom(1);
+}
 function renderConstructorSvg(){
 const svg=document.getElementById('constructorSvg');
 const groupId=document.getElementById('constructorGroup').value;
@@ -1584,7 +1620,7 @@ const label=currentNotation==='fdi'?tooth.number:(tooth.number<=16?tooth.number:
 html+=`<text x="${tooth.x}" y="${tooth.y+yOff}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b" font-family="sans-serif" pointer-events="none">${label}</text>`;
 });
 teeth.forEach(tooth=>{
-html+=`<circle class="tooth-hit" cx="${tooth.x}" cy="${tooth.y}" r="18" data-fdi="${ALT_TO_FDI[tooth.id]||tooth.id}"/>`;
+html+=`<circle class="tooth-hit" cx="${tooth.x}" cy="${tooth.y}" r="22" data-fdi="${ALT_TO_FDI[tooth.id]||tooth.id}"/>`;
 });
 svg.innerHTML=html;
 svg.querySelectorAll('.tooth-hit').forEach(el=>{
@@ -2085,11 +2121,13 @@ loadReadAlerts();
 setTimeout(async()=>{
 await loadState();
 renderHome();
+autoZoom();
 if(firebaseReady && auth.currentUser){
 startTicketPolling();
 }
 },300);
 setInterval(tick,1000);
+  window.addEventListener('resize',()=>{autoZoom()});
 window.addEventListener('beforeunload',saveState);
 document.addEventListener('visibilitychange',()=>{
 if(!document.hidden && firebaseReady && auth.currentUser){
