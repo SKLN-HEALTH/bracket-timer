@@ -1,0 +1,1513 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0ea5e9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Тяги">
+<title>Тяги для брекетов</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --primary: #0ea5e9; --primary-dark: #0284c7; --accent: #f472b6;
+    --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+    --bg: #f0f9ff; --card: #ffffff; --text: #0f172a; --text-muted: #64748b;
+    --border: #e2e8f0;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased;
+    padding-top: var(--safe-top); padding-bottom: var(--safe-bottom);
+  }
+  #app { height: 100%; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; position: relative; }
+  header {
+    padding: 14px 16px 10px;
+    background: linear-gradient(135deg, var(--primary) 0%, #0369a1 100%);
+    color: white; display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0; padding-top: calc(var(--safe-top) + 14px);
+  }
+  header h1 { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  header .logo { font-size: 22px; }
+  main { flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; padding: 12px 12px 80px; }
+  .tab-content { display: none; animation: fadeIn 0.25s ease; }
+  .tab-content.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  nav.tabs {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    background: var(--card); border-top: 1px solid var(--border);
+    display: flex; justify-content: space-around;
+    padding: 6px 0 calc(6px + var(--safe-bottom)); z-index: 100;
+    box-shadow: 0 -2px 12px rgba(0,0,0,0.04);
+  }
+  .tab-btn {
+    flex: 1; background: none; border: none; padding: 8px 2px;
+    color: var(--text-muted); font-size: 10px; font-weight: 600;
+    cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-family: inherit;
+  }
+  .tab-btn svg { width: 22px; height: 22px; }
+  .tab-btn.active { color: var(--primary); }
+  .card {
+    background: var(--card); border-radius: 16px; padding: 14px; margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid var(--border);
+  }
+  .progress-card {
+    background: linear-gradient(135deg, #0ea5e9 0%, #8b5cf6 100%);
+    color: white; border: none;
+  }
+  .progress-card .label { font-size: 12px; opacity: 0.9; margin-bottom: 4px; }
+  .progress-card .value { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+  .progress-bar { height: 8px; background: rgba(255,255,255,0.2); border-radius: 4px; overflow: hidden; }
+  .progress-fill { height: 100%; background: white; border-radius: 4px; transition: width 0.6s; }
+  .warning-banner {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    border: 1px solid #f59e0b; border-radius: 14px; padding: 12px;
+    margin-bottom: 12px; display: flex; gap: 10px; align-items: flex-start;
+    animation: pulseWarn 2s infinite;
+  }
+  @keyframes pulseWarn { 0%,100% { box-shadow: 0 0 0 0 rgba(245,158,11,0.4); } 50% { box-shadow: 0 0 0 8px rgba(245,158,11,0); } }
+  .warning-banner .icon { font-size: 22px; flex-shrink: 0; }
+  .warning-banner .text { font-size: 12px; color: #78350f; line-height: 1.4; }
+  .warning-banner .text strong { display: block; font-size: 13px; margin-bottom: 2px; }
+  .band-card { position: relative; overflow: hidden; }
+  .band-card.alarming { animation: alarmFlash 0.8s infinite; }
+  @keyframes alarmFlash { 0%,100% { background: var(--card); } 50% { background: #fee2e2; } }
+  .band-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .band-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 0 3px rgba(0,0,0,0.05); }
+  .band-name { font-size: 15px; font-weight: 700; flex: 1; }
+  .band-stock { font-size: 11px; color: var(--text-muted); background: var(--bg); padding: 3px 8px; border-radius: 10px; font-weight: 600; }
+  .band-stock.low { background: #fef2f2; color: var(--danger); }
+  .timer-display {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; padding: 10px 12px; background: var(--bg); border-radius: 12px;
+  }
+  .timer-label { font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+  .timer-value { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+  .timer-value.urgent { color: var(--danger); }
+  .timer-progress { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-bottom: 12px; }
+  .timer-progress-fill { height: 100%; background: linear-gradient(90deg, var(--success), var(--warning)); border-radius: 3px; transition: width 1s linear; }
+  .timer-progress-fill.urgent { background: linear-gradient(90deg, var(--warning), var(--danger)); }
+  .band-actions { display: flex; gap: 8px; }
+  .btn {
+    flex: 1; padding: 12px; border: none; border-radius: 12px;
+    font-size: 14px; font-weight: 600; cursor: pointer; font-family: inherit;
+    transition: transform 0.1s;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; box-shadow: 0 4px 12px rgba(14,165,233,0.3); }
+  .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+  .btn-danger { background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+  .btn-success { background: linear-gradient(135deg, var(--success), #059669); color: white; box-shadow: 0 4px 12px rgba(16,185,129,0.3); }
+  .btn-warning { background: linear-gradient(135deg, var(--warning), #d97706); color: white; }
+  .btn-sm { padding: 8px 12px; font-size: 12px; }
+  .form-group { margin-bottom: 14px; }
+  .form-label { display: block; font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+  .form-input, .form-select {
+    width: 100%; padding: 11px 14px; border: 1px solid var(--border);
+    border-radius: 10px; font-size: 15px; background: var(--card); color: var(--text);
+    font-family: inherit;
+  }
+  .form-input:focus, .form-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(14,165,233,0.1); }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .band-item { background: var(--bg); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .band-item-header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .band-remove { background: none; border: none; color: var(--danger); font-size: 22px; cursor: pointer; padding: 0 4px; margin-left: auto; }
+  .section-title { font-size: 12px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin: 14px 4px 8px; }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .stat-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+  .stat-value { font-size: 22px; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+  .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
+  .cheat-card { background: var(--card); border-radius: 16px; overflow: hidden; margin-bottom: 12px; border: 1px solid var(--border); }
+  .cheat-img { width: 100%; aspect-ratio: 4/3; background: linear-gradient(135deg, #e0f2fe, #f0f9ff); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .cheat-img svg { width: 100%; height: 100%; max-width: 280px; }
+  .cheat-body { padding: 14px; }
+  .cheat-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+  .cheat-text { font-size: 13px; color: var(--text-muted); line-height: 1.5; }
+  .cheat-steps { list-style: none; margin-top: 8px; }
+  .cheat-steps li { font-size: 13px; padding: 6px 0 6px 24px; position: relative; line-height: 1.4; }
+  .cheat-steps li::before {
+    content: attr(data-step); position: absolute; left: 0; top: 6px;
+    width: 18px; height: 18px; background: var(--primary); color: white;
+    border-radius: 50%; font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.5);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    z-index: 1000; display: none; align-items: flex-end; justify-content: center;
+  }
+  .modal-overlay.show { display: flex; animation: fadeIn 0.2s; }
+  .modal {
+    background: var(--card); border-radius: 20px 20px 0 0;
+    padding: 20px 16px calc(20px + var(--safe-bottom));
+    width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto;
+    animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 14px; }
+  .modal-title { font-size: 17px; font-weight: 700; margin-bottom: 14px; }
+  .toast {
+    position: fixed; top: calc(var(--safe-top) + 70px); left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--text); color: white; padding: 10px 18px; border-radius: 20px;
+    font-size: 13px; font-weight: 600; z-index: 2000; opacity: 0;
+    pointer-events: none; transition: all 0.3s; box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .empty-state { text-align: center; padding: 30px 20px; color: var(--text-muted); }
+  .empty-state-icon { font-size: 44px; margin-bottom: 10px; }
+  .color-picker { display: flex; gap: 6px; flex-wrap: wrap; }
+  .color-option { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .color-option.selected { border-color: var(--text); transform: scale(1.15); }
+
+  /* Конструктор */
+  .constructor-wrap { background: linear-gradient(135deg, #f0f9ff, #e0f2fe); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+  .constructor-svg { width: 100%; height: auto; display: block; touch-action: none; }
+  .tooth-point { cursor: pointer; transition: all 0.15s; }
+  .tooth-point:hover { transform: scale(1.3); }
+  .tooth-point.selected { filter: drop-shadow(0 0 4px var(--primary)); }
+  .tooth-point.used { fill: var(--success); }
+  .constructor-info { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 13px; }
+  .constructor-info .count { font-weight: 700; color: var(--primary); font-size: 16px; }
+  .link-list { margin-top: 10px; max-height: 120px; overflow-y: auto; }
+  .link-item { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: white; border-radius: 8px; margin-bottom: 4px; font-size: 12px; }
+  .link-item .remove { margin-left: auto; color: var(--danger); background: none; border: none; font-size: 16px; cursor: pointer; padding: 0 4px; }
+  .sym-toggle { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: white; border-radius: 10px; margin-top: 8px; font-size: 13px; }
+  .switch { position: relative; width: 40px; height: 22px; background: #cbd5e1; border-radius: 11px; cursor: pointer; transition: background 0.2s; flex-shrink: 0; }
+  .switch.on { background: var(--primary); }
+  .switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; background: white; border-radius: 50%; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.2); }
+  .switch.on::after { transform: translateX(18px); }
+
+  /* Календарь */
+  .calendar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .calendar-title { font-size: 15px; font-weight: 700; }
+  .calendar-nav { background: var(--bg); border: 1px solid var(--border); width: 32px; height: 32px; border-radius: 10px; cursor: pointer; font-size: 16px; color: var(--text); }
+  .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+  .calendar-weekday { text-align: center; font-size: 10px; font-weight: 700; color: var(--text-muted); padding: 4px 0; text-transform: uppercase; }
+  .calendar-cell {
+    aspect-ratio: 1; background: var(--card); border: 1px solid var(--border);
+    border-radius: 8px; padding: 3px; display: flex; flex-direction: column;
+    font-size: 10px; position: relative; overflow: hidden;
+  }
+  .calendar-cell.empty { background: transparent; border: none; }
+  .calendar-cell.today { border-color: var(--primary); border-width: 2px; }
+  .calendar-cell.past { opacity: 0.5; }
+  .calendar-cell .day-num { font-weight: 700; font-size: 11px; color: var(--text); }
+  .calendar-cell .day-count { font-size: 9px; color: var(--primary); font-weight: 700; margin-top: 1px; }
+  .calendar-cell .day-stock { font-size: 8px; color: var(--text-muted); margin-top: auto; line-height: 1; }
+  .calendar-cell.low-stock { background: #fef2f2; }
+  .calendar-cell.low-stock .day-stock { color: var(--danger); font-weight: 700; }
+
+  /* Аларм */
+  .alarm-overlay {
+    position: fixed; inset: 0; background: rgba(239,68,68,0.95);
+    z-index: 3000; display: none; align-items: center; justify-content: center;
+    flex-direction: column; color: white; padding: 20px; text-align: center;
+  }
+  .alarm-overlay.show { display: flex; animation: alarmPulse 1s infinite; }
+  @keyframes alarmPulse { 0%,100% { background: rgba(239,68,68,0.95); } 50% { background: rgba(220,38,38,0.95); } }
+  .alarm-icon { font-size: 80px; margin-bottom: 20px; animation: shake 0.5s infinite; }
+  @keyframes shake { 0%,100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
+  .alarm-title { font-size: 24px; font-weight: 800; margin-bottom: 10px; }
+  .alarm-text { font-size: 15px; margin-bottom: 30px; opacity: 0.95; }
+  .alarm-btn {
+    background: white; color: var(--danger); border: none;
+    padding: 16px 40px; border-radius: 30px; font-size: 17px; font-weight: 700;
+    cursor: pointer; font-family: inherit; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+
+  .pack-info { display: flex; gap: 8px; margin-top: 8px; padding: 8px; background: white; border-radius: 8px; font-size: 12px; }
+  .pack-info div { flex: 1; }
+  .pack-info .label { color: var(--text-muted); font-size: 10px; }
+  .pack-info .val { font-weight: 700; font-size: 14px; color: var(--text); }
+
+  .forecast-card { background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #f59e0b; border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+  .forecast-card.ok { background: linear-gradient(135deg, #d1fae5, #a7f3d0); border-color: #10b981; }
+  .forecast-card.danger { background: linear-gradient(135deg, #fee2e2, #fecaca); border-color: #ef4444; }
+  .forecast-row { display: flex; justify-content: space-between; align-items: center; font-size: 13px; margin-bottom: 4px; }
+  .forecast-row .val { font-weight: 700; }
+
+  @media (max-width: 380px) {
+    .timer-value { font-size: 20px; }
+    .btn { font-size: 13px; padding: 10px; }
+    .calendar-cell { font-size: 9px; padding: 2px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1><span class="logo">🦷</span> Тяги для брекетов</h1>
+  </header>
+
+  <main>
+    <!-- ГЛАВНАЯ -->
+    <div class="tab-content active" id="tab-home">
+      <div id="warningsContainer"></div>
+
+      <div class="card progress-card">
+        <div class="label">До конца лечения</div>
+        <div class="value" id="endDateDisplay">—</div>
+        <div class="progress-bar"><div class="progress-fill" id="treatmentProgress" style="width:0%"></div></div>
+      </div>
+
+      <div class="section-title">Мои тяги</div>
+      <div id="bandsList"></div>
+
+      <button class="btn btn-secondary" style="width:100%;margin-top:8px" onclick="switchTab('settings')">⚙ Настроить тяги</button>
+    </div>
+
+    <!-- КАЛЕНДАРЬ -->
+    <div class="tab-content" id="tab-calendar">
+      <div class="card">
+        <div class="calendar-header">
+          <button class="calendar-nav" onclick="changeMonth(-1)">‹</button>
+          <div class="calendar-title" id="calendarTitle">—</div>
+          <button class="calendar-nav" onclick="changeMonth(1)">›</button>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+      <div id="forecastContainer"></div>
+      <div class="card" style="font-size:12px;color:var(--text-muted);line-height:1.5">
+        <strong style="color:var(--text)">📊 Как читать календарь:</strong><br>
+        <b style="color:var(--primary)">Синее число</b> — сколько тяг нужно в этот день<br>
+        <b>Серое внизу</b> — остаток на конец дня<br>
+        <b style="color:var(--danger)">Красная ячейка</b> — остаток критический
+      </div>
+    </div>
+
+    <!-- СТАТИСТИКА -->
+    <div class="tab-content" id="tab-stats">
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-value" id="statTotal">0</div><div class="stat-label">Всего замен</div></div>
+        <div class="stat-box"><div class="stat-value" id="statToday">0</div><div class="stat-label">Сегодня</div></div>
+        <div class="stat-box"><div class="stat-value" id="statWeek">0</div><div class="stat-label">За 7 дней</div></div>
+        <div class="stat-box"><div class="stat-value" id="statSpent">0 ₽</div><div class="stat-label">Потрачено</div></div>
+      </div>
+      <div class="section-title">Остатки по видам</div>
+      <div id="stockStats"></div>
+      <div class="section-title">Активность</div>
+      <div class="card"><canvas id="chart" width="320" height="160" style="width:100%;height:auto"></canvas></div>
+      <div class="section-title">Последние замены</div>
+      <div class="card" id="historyList"></div>
+    </div>
+
+    <!-- ШПАРГАЛКА -->
+    <div class="tab-content" id="tab-cheat">
+      <div class="cheat-card">
+        <div class="cheat-img">
+          <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#bae6fd"/></linearGradient></defs>
+            <rect width="300" height="220" fill="url(#g1)" rx="8"/>
+            <path d="M 60 80 Q 150 60 240 80 L 240 100 Q 150 85 60 100 Z" fill="#fecaca" stroke="#991b1b" stroke-width="1.5"/>
+            <rect x="75" y="85" width="18" height="20" fill="white" stroke="#64748b" stroke-width="1" rx="2"/>
+            <rect x="97" y="82" width="18" height="22" fill="white" stroke="#64748b" stroke-width="1" rx="2"/>
+            <rect x="119" y="80" width="18" height="24" fill="white" stroke="#64748b" stroke-width="1" rx="2"/>
+            <rect x="141" y="79" width="18" height="24" fill="white" stroke="#64748b" stroke-width="1" rx="2"/>
+            <rect x="163" y="80" width="18" height="24" fill="white" stroke="#64748b" stroke-width="1" rx="2"/>
+            <rect x="185" y="82" width="18" height="22" fill="white" stroke="#64748b" stroke-width="1" rx="2"/>
+            <rect x="207" y="85" width="18" height="20" fill="white" stroke="#64748b" stroke-width="1" rx="2"/>
+            <line x1="75" y1="95" x2="225" y2="95" stroke="#475569" stroke-width="1.5"/>
+            <path d="M 60 140 Q 150 160 240 140 L 240 120 Q 150 135 60 120 Z" fill="#fecaca" stroke="#991b1b" stroke-width="1.5"/>
+            <rect x="75" y="115" width="18" height="20" fill="white" stroke="#64748b" stroke-width="1" rx="2"/>
+            <rect x="97" y="116" width="18" height="22" fill="white" stroke="#64748b" stroke-width="1" rx="2"/>
+            <rect x="119" y="117" width="18" height="23" fill="white" stroke="#64748b" stroke-width="1" rx="2"/>
+            <rect x="141" y="118" width="18" height="23" fill="white" stroke="#64748b" stroke-width="1" rx="2"/>
+            <rect x="163" y="117" width="18" height="23" fill="white" stroke="#64748b" stroke-width="1" rx="2"/>
+            <rect x="185" y="116" width="18" height="22" fill="white" stroke="#64748b" stroke-width="1" rx="2"/>
+            <rect x="207" y="115" width="18" height="20" fill="white" stroke="#64748b" stroke-width="1" rx="2"/>
+            <line x1="75" y1="125" x2="225" y2="125" stroke="#475569" stroke-width="1.5"/>
+            <path d="M 106 95 Q 150 130 216 125" fill="none" stroke="#f472b6" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="106" cy="95" r="3" fill="#ec4899"/>
+            <circle cx="216" cy="125" r="3" fill="#ec4899"/>
+            <text x="150" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#0c4a6e" font-family="sans-serif">Класс II тяга</text>
+          </svg>
+        </div>
+        <div class="cheat-body">
+          <div class="cheat-title">Класс II (межчелюстная)</div>
+          <div class="cheat-text">Крючок верхнего клыка → моляр нижней челюсти</div>
+          <ul class="cheat-steps">
+            <li data-step="1">Вымойте руки, натяните тягу на палец</li>
+            <li data-step="2">Зацепите за крючок верхнего клыка</li>
+            <li data-step="3">Растяните и зацепите за нижний моляр</li>
+            <li data-step="4">Проверьте натяжение — должно быть упругим</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cheat-card">
+        <div class="cheat-img">
+          <svg viewBox="0 0 300 220" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#dcfce7"/><stop offset="1" stop-color="#bbf7d0"/></linearGradient></defs>
+            <rect width="300" height="220" fill="url(#g3)" rx="8"/>
+            <ellipse cx="150" cy="170" rx="70" ry="35" fill="#fed7aa" stroke="#c2410c" stroke-width="1.5"/>
+            <ellipse cx="150" cy="120" rx="18" ry="45" fill="#fed7aa" stroke="#c2410c" stroke-width="1.5"/>
+            <ellipse cx="150" cy="100" rx="22" ry="8" fill="none" stroke="#0ea5e9" stroke-width="4"/>
+            <path d="M 110 100 L 90 100 M 95 95 L 90 100 L 95 105" stroke="#0369a1" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <path d="M 190 100 L 210 100 M 205 95 L 210 100 L 205 105" stroke="#0369a1" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <text x="150" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#064e3b" font-family="sans-serif">Растяните тягу</text>
+            <text x="150" y="68" text-anchor="middle" font-size="10" fill="#047857" font-family="sans-serif">двумя пальцами</text>
+            <text x="150" y="205" text-anchor="middle" font-size="10" fill="#047857" font-family="sans-serif">Не используйте острые предметы!</text>
+          </svg>
+        </div>
+        <div class="cheat-body">
+          <div class="cheat-title">Как надевать тягу</div>
+          <div class="cheat-text">Правильная техника установки</div>
+          <ul class="cheat-steps">
+            <li data-step="1">Тщательно вымойте руки с мылом</li>
+            <li data-step="2">Возьмите новую тягу чистыми пальцами</li>
+            <li data-step="3">Растяните перед установкой (не зубами!)</li>
+            <li data-step="4">Зацепите сначала за верхний крючок</li>
+            <li data-step="5">Аккуратно растяните и зацепите за нижний</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="background:#fef3c7;border-color:#fde68a">
+        <div style="font-size:13px;color:#78350f;line-height:1.5">
+          <strong>💡 Важно:</strong> Меняйте тяги согласно графику. Если тяга порвалась — замените сразу. Носите тяги минимум 20-22 часа в сутки.
+        </div>
+      </div>
+    </div>
+
+    <!-- НАСТРОЙКИ -->
+    <div class="tab-content" id="tab-settings">
+      <div class="card">
+        <div class="form-group">
+          <label class="form-label">📅 Дата начала лечения</label>
+          <input type="date" class="form-input" id="startDate">
+        </div>
+        <div class="form-group">
+          <label class="form-label">🏁 Конечный срок лечения</label>
+          <input type="date" class="form-input" id="endDate">
+        </div>
+      </div>
+
+      <div class="section-title">Виды тяг</div>
+      <div id="bandsSettings"></div>
+      <button class="btn btn-primary" style="width:100%;margin-top:8px" onclick="addBand()">＋ Добавить вид тяг</button>
+
+      <div class="section-title">Приложение</div>
+      <div class="card">
+        <button class="btn btn-secondary" style="width:100%;margin-bottom:8px" onclick="exportData()">📤 Экспорт данных</button>
+        <button class="btn btn-secondary" style="width:100%;margin-bottom:8px" onclick="document.getElementById('importFile').click()">📥 Импорт данных</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+        <button class="btn btn-danger" style="width:100%" onclick="resetAll()">🗑 Сбросить всё</button>
+      </div>
+
+      <button class="btn btn-success" style="width:100%;margin-top:12px" onclick="saveSettings()">✓ Сохранить настройки</button>
+    </div>
+  </main>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      Главная
+    </button>
+    <button class="tab-btn" data-tab="calendar" onclick="switchTab('calendar')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Календарь
+    </button>
+    <button class="tab-btn" data-tab="stats" onclick="switchTab('stats')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Статистика
+    </button>
+    <button class="tab-btn" data-tab="cheat" onclick="switchTab('cheat')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      Шпаргалка
+    </button>
+    <button class="tab-btn" data-tab="settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      Ещё
+    </button>
+  </nav>
+</div>
+
+<!-- Модалка конструктора -->
+<div class="modal-overlay" id="constructorModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="constructorTitle">Конструктор установки</div>
+    <div style="font-size:12px;color:var(--text-muted);margin-bottom:10px">
+      Выберите две точки крепления (верх → низ). Каждая линия = 1 тяга.
+    </div>
+    <div class="constructor-wrap">
+      <svg id="constructorSvg" class="constructor-svg" viewBox="0 0 320 260"></svg>
+      <div class="sym-toggle">
+        <div class="switch" id="symSwitch" onclick="toggleSymmetry()"></div>
+        <div>Зеркально на обе стороны</div>
+      </div>
+      <div class="constructor-info">
+        <div>Связей: <span class="count" id="linkCount">0</span></div>
+        <div>Тяг на замену: <span class="count" id="quantityDisplay">0</span></div>
+      </div>
+      <div class="link-list" id="linkList"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:14px">
+      <button class="btn btn-secondary" onclick="clearLinks()">Очистить</button>
+      <button class="btn btn-primary" onclick="closeConstructor()">Готово</button>
+    </div>
+  </div>
+</div>
+
+<!-- Модалка ручного времени -->
+<div class="modal-overlay" id="timeModal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="timeModalTitle">Установить время</div>
+    <div class="form-group">
+      <label class="form-label">Следующая замена через (часов)</label>
+      <input type="number" class="form-input" id="manualHours" min="0.5" max="720" step="0.5">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Или дата и время</label>
+      <input type="datetime-local" class="form-input" id="manualDatetime">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button class="btn btn-secondary" onclick="closeTimeModal()">Отмена</button>
+      <button class="btn btn-primary" onclick="applyManualTime()">Применить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Аларм -->
+<div class="alarm-overlay" id="alarmOverlay">
+  <div class="alarm-icon">🔔</div>
+  <div class="alarm-title" id="alarmTitle">Пора менять тяги!</div>
+  <div class="alarm-text" id="alarmText">Время вышло</div>
+  <button class="alarm-btn" onclick="dismissAlarm()">Отключить</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ КОНСТАНТЫ ============
+const STORAGE_KEY = 'braces_bands_v2';
+const COLORS = ['#f472b6', '#a855f7', '#0ea5e9', '#10b981', '#f59e0b', '#ef4444', '#6366f1', '#14b8a6'];
+const DELIVERY_LAG_DAYS = 3; // Лаг доставки
+const LOW_STOCK_THRESHOLD = 200;
+
+// Точки крепления на зубах (координаты в SVG 320x260)
+// Верхняя челюсть: 7 зубов слева направо (с учетом зеркала)
+// Нижняя челюсть: 7 зубов слева направо
+// Нумерация: U1-U7 (верх), L1-L7 (низ), L = лево, R = право
+const TEETH_POINTS = {};
+const toothNames = { 1: 'Резец', 2: 'Резец', 3: 'Клык', 4: 'Премоляр 1', 5: 'Премоляр 2', 6: 'Моляр 1', 7: 'Моляр 2' };
+
+// Генерация точек
+(function buildPoints() {
+  const upperY = 80, lowerY = 180;
+  // Верх: слева направо от 7L до 1 до 7R
+  const upperOrder = ['7L','6L','5L','4L','3L','2L','1','2R','3R','4R','5R','6R','7R'];
+  const lowerOrder = ['7L','6L','5L','4L','3L','2L','1','2R','3R','4R','5R','6R','7R'];
+  const xStart = 40, xEnd = 280;
+  const xStep = (xEnd - xStart) / (upperOrder.length - 1);
+  upperOrder.forEach((t, i) => {
+    TEETH_POINTS['U' + t] = { x: xStart + i * xStep, y: upperY, jaw: 'upper', tooth: t };
+  });
+  lowerOrder.forEach((t, i) => {
+    TEETH_POINTS['L' + t] = { x: xStart + i * xStep, y: lowerY, jaw: 'lower', tooth: t };
+  });
+})();
+
+// ============ СОСТОЯНИЕ ============
+let state = {
+  settings: { startDate: '', endDate: '', bands: [] },
+  timers: {},
+  history: [],
+  dismissedAlarms: {} // bandId -> timestamp
+};
+
+let currentEditBandId = null;
+let constructorLinks = []; // {from, to}
+let constructorSymmetric = false;
+let calendarDate = new Date();
+let audioCtx = null;
+let alarmInterval = null;
+let activeAlarmBandId = null;
+
+// ============ ЗАГРУЗКА/СОХРАНЕНИЕ ============
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      state = JSON.parse(saved);
+      if (!state.settings.bands) state.settings.bands = [];
+      if (!state.timers) state.timers = {};
+      if (!state.history) state.history = [];
+      if (!state.dismissedAlarms) state.dismissedAlarms = {};
+    } else {
+      const today = new Date();
+      const start = new Date(today); start.setMonth(start.getMonth() - 3);
+      const end = new Date(today); end.setMonth(end.getMonth() + 6);
+      state.settings = {
+        startDate: formatDateISO(start),
+        endDate: formatDateISO(end),
+        bands: [
+          {
+            id: 'b1', name: 'Класс II', color: '#f472b6',
+            periodHours: 12, packSize: 100, packCost: 450, totalPacks: 2, remaining: 180,
+            links: [{ from: 'U3L', to: 'L6L' }, { from: 'U3R', to: 'L6R' }],
+            symmetric: true
+          },
+          {
+            id: 'b2', name: 'Вертикальные', color: '#a855f7',
+            periodHours: 24, packSize: 50, packCost: 320, totalPacks: 3, remaining: 140,
+            links: [{ from: 'U4L', to: 'L4L' }, { from: 'U4R', to: 'L4R' }],
+            symmetric: true
+          }
+        ]
+      };
+      saveState();
+    }
+  } catch(e) { console.error(e); }
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e) { showToast('Ошибка сохранения'); }
+}
+
+function formatDateISO(d) { return d.toISOString().split('T')[0]; }
+
+function getQuantityPerChange(band) {
+  return (band.links || []).length;
+}
+
+// ============ ВКЛАДКИ ============
+function switchTab(tab) {
+  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active');
+  if (tab === 'home') renderHome();
+  if (tab === 'calendar') renderCalendar();
+  if (tab === 'stats') renderStats();
+  if (tab === 'settings') renderSettings();
+  document.querySelector('main').scrollTop = 0;
+}
+
+// ============ ГЛАВНАЯ ============
+function renderHome() {
+  // Прогресс лечения
+  const start = state.settings.startDate ? new Date(state.settings.startDate) : null;
+  const end = state.settings.endDate ? new Date(state.settings.endDate + 'T23:59:59') : null;
+  const now = new Date();
+  const endDisplay = document.getElementById('endDateDisplay');
+  const progressFill = document.getElementById('treatmentProgress');
+  
+  if (end) {
+    const daysLeft = Math.ceil((end - now) / (1000*60*60*24));
+    if (daysLeft < 0) { endDisplay.textContent = 'Лечение завершено ✓'; progressFill.style.width = '100%'; }
+    else if (daysLeft === 0) { endDisplay.textContent = 'Сегодня финальный день!'; progressFill.style.width = '100%'; }
+    else {
+      endDisplay.textContent = `${daysLeft} ${pluralize(daysLeft, 'день', 'дня', 'дней')}`;
+      if (start) {
+        const total = end - start; const passed = now - start;
+        progressFill.style.width = Math.max(0, Math.min(100, (passed / total) * 100)) + '%';
+      }
+    }
+  } else { endDisplay.textContent = 'Укажите срок в настройках'; progressFill.style.width = '0%'; }
+
+  // Предупреждения по остаткам
+  renderWarnings();
+
+  // Список тяг
+  const list = document.getElementById('bandsList');
+  if (state.settings.bands.length === 0) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-state-icon">🎯</div><div>Добавьте виды тяг в настройках</div></div>`;
+    return;
+  }
+
+  list.innerHTML = state.settings.bands.map(band => {
+    const timer = state.timers[band.id];
+    let timerHtml = '';
+    let progressPct = 0;
+    let statusClass = 'ok';
+    let isAlarming = false;
+
+    if (timer && timer.nextChangeTime) {
+      const nowMs = Date.now();
+      const next = new Date(timer.nextChangeTime).getTime();
+      const startMs = new Date(timer.startTime).getTime();
+      const total = next - startMs;
+      const elapsed = nowMs - startMs;
+      const remaining = next - nowMs;
+      progressPct = Math.max(0, Math.min(100, (elapsed / total) * 100));
+      
+      if (remaining <= 0) {
+        statusClass = 'urgent';
+        timerHtml = `<div class="timer-value urgent">⚠ Пора менять!</div>`;
+        // Проверяем нужно ли запускать аларм
+        const dismissedAt = state.dismissedAlarms[band.id] || 0;
+        if (nowMs - dismissedAt > 60000) { // если аларм не отключали в последнюю минуту
+          isAlarming = true;
+          if (!activeAlarmBandId) triggerAlarm(band);
+        }
+      } else {
+        const h = Math.floor(remaining / 3600000);
+        const m = Math.floor((remaining % 3600000) / 60000);
+        const s = Math.floor((remaining % 60000) / 1000);
+        if (h < 1) statusClass = 'urgent';
+        timerHtml = `<div class="timer-value ${statusClass}">${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}</div>`;
+      }
+    } else {
+      timerHtml = `<div class="timer-value">Не запущен</div>`;
+    }
+
+    const qty = getQuantityPerChange(band);
+    const stockClass = band.remaining < LOW_STOCK_THRESHOLD ? 'low' : '';
+    const progressClass = progressPct > 80 ? 'urgent' : '';
+
+    return `
+      <div class="card band-card ${isAlarming ? 'alarming' : ''}">
+        <div class="band-header">
+          <div class="band-dot" style="background:${band.color}"></div>
+          <div class="band-name">${escapeHtml(band.name)}</div>
+          <div class="band-stock ${stockClass}">${band.remaining} шт</div>
+        </div>
+        <div class="timer-display">
+          <div>
+            <div class="timer-label">До замены</div>
+            ${timerHtml}
+          </div>
+          <div style="text-align:right">
+            <div class="timer-label">Период / тяг</div>
+            <div style="font-size:13px;color:var(--text-muted);font-weight:600">${band.periodHours}ч · ${qty} шт</div>
+          </div>
+        </div>
+        <div class="timer-progress">
+          <div class="timer-progress-fill ${progressClass}" style="width:${progressPct}%"></div>
+        </div>
+        <div class="band-actions">
+          <button class="btn btn-secondary btn-sm" onclick="openTimeModal('${band.id}')">⏱</button>
+          <button class="btn btn-success" onclick="markReplaced('${band.id}')">✓ Заменено (${qty} шт)</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============ ПРЕДУПРЕЖДЕНИЯ ============
+function renderWarnings() {
+  const container = document.getElementById('warningsContainer');
+  const warnings = [];
+
+  state.settings.bands.forEach(band => {
+    const qty = getQuantityPerChange(band);
+    if (qty === 0) return;
+    const changesPerDay = (24 / band.periodHours);
+    const bandsPerDay = qty * changesPerDay;
+    const daysLeft = Math.floor(band.remaining / bandsPerDay);
+    const thresholdDays = Math.ceil(band.periodHours / 24) + DELIVERY_LAG_DAYS;
+
+    if (band.remaining < LOW_STOCK_THRESHOLD || daysLeft < thresholdDays) {
+      warnings.push({
+        band,
+        daysLeft,
+        bandsPerDay,
+        thresholdDays,
+        urgent: daysLeft < thresholdDays
+      });
+    }
+  });
+
+  if (warnings.length === 0) {
+    container.innerHTML = '';
+    return;
+  }
+
+  container.innerHTML = warnings.map(w => {
+    const orderDays = Math.max(0, w.daysLeft - DELIVERY_LAG_DAYS);
+    const cls = w.urgent ? '' : '';
+    return `
+      <div class="warning-banner">
+        <div class="icon">⚠️</div>
+        <div class="text">
+          <strong style="color:${w.band.color}">${escapeHtml(w.band.name)}</strong>
+          Остаток: <b>${w.band.remaining} шт</b> хватит на <b>${w.daysLeft} ${pluralize(w.daysLeft, 'день', 'дня', 'дней')}</b><br>
+          Расход: ${w.bandsPerDay.toFixed(1)} шт/день. Закажите сейчас — доставка ${DELIVERY_LAG_DAYS} дня.
+          ${w.urgent ? `<br><b style="color:var(--danger)">Критично! Хватит менее чем на период + лаг доставки.</b>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============ ЗАМЕНА ============
+function markReplaced(bandId) {
+  const band = state.settings.bands.find(b => b.id === bandId);
+  if (!band) return;
+  const qty = getQuantityPerChange(band);
+  if (qty === 0) { showToast('⚠ Сначала настройте схему установки'); return; }
+  if (band.remaining < qty) { showToast('⚠ Недостаточно тяг! Осталось ' + band.remaining); return; }
+
+  const now = new Date();
+  const next = new Date(now.getTime() + band.periodHours * 3600000);
+  state.timers[bandId] = { startTime: now.toISOString(), nextChangeTime: next.toISOString() };
+  band.remaining -= qty;
+  state.history.push({ bandId, timestamp: now.toISOString(), quantity: qty });
+  saveState();
+  renderHome();
+  showToast(`✓ Заменено ${qty} шт`);
+}
+
+// ============ АЛАРМ ============
+function triggerAlarm(band) {
+  activeAlarmBandId = band.id;
+  document.getElementById('alarmTitle').textContent = 'Пора менять тяги!';
+  document.getElementById('alarmText').textContent = band.name + ' — время вышло';
+  document.getElementById('alarmOverlay').classList.add('show');
+  startAlarmSound();
+  if (navigator.vibrate) {
+    navigator.vibrate([300, 200, 300, 200, 300]);
+  }
+}
+
+function startAlarmSound() {
+  stopAlarmSound();
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    
+    const playBeep = () => {
+      if (!activeAlarmBandId) return;
+      // Мелодия будильника: 3 бипа
+      [0, 0.2, 0.4].forEach((delay, i) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.type = 'sine';
+        osc.frequency.value = 880 + i * 110;
+        const t = audioCtx.currentTime + delay;
+        gain.gain.setValueAtTime(0, t);
+        gain.gain.linearRampToValueAtTime(0.3, t + 0.02);
+        gain.gain.linearRampToValueAtTime(0, t + 0.15);
+        osc.start(t); osc.stop(t + 0.16);
+      });
+    };
+    playBeep();
+    alarmInterval = setInterval(playBeep, 1500);
+  } catch(e) { console.log('Audio error:', e); }
+}
+
+function stopAlarmSound() {
+  if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
+}
+
+function dismissAlarm() {
+  stopAlarmSound();
+  document.getElementById('alarmOverlay').classList.remove('show');
+  if (activeAlarmBandId) {
+    state.dismissedAlarms[activeAlarmBandId] = Date.now();
+    saveState();
+  }
+  activeAlarmBandId = null;
+  renderHome();
+}
+
+// ============ РУЧНОЕ ВРЕМЯ ============
+function openTimeModal(bandId) {
+  currentEditBandId = bandId;
+  const band = state.settings.bands.find(b => b.id === bandId);
+  document.getElementById('timeModalTitle').textContent = `Время для: ${band.name}`;
+  const timer = state.timers[bandId];
+  if (timer && timer.nextChangeTime) {
+    const dt = new Date(timer.nextChangeTime);
+    const remaining = dt.getTime() - Date.now();
+    document.getElementById('manualHours').value = Math.max(0.5, (remaining / 3600000)).toFixed(1);
+    const local = new Date(dt.getTime() - dt.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+    document.getElementById('manualDatetime').value = local;
+  } else {
+    document.getElementById('manualHours').value = band.periodHours;
+    const future = new Date(Date.now() + band.periodHours * 3600000);
+    const local = new Date(future.getTime() - future.getTimezoneOffset() * 60000).toISOString().slice(0,16);
+    document.getElementById('manualDatetime').value = local;
+  }
+  document.getElementById('timeModal').classList.add('show');
+}
+function closeTimeModal() { document.getElementById('timeModal').classList.remove('show'); currentEditBandId = null; }
+function applyManualTime() {
+  if (!currentEditBandId) return;
+  const hours = parseFloat(document.getElementById('manualHours').value);
+  const dtVal = document.getElementById('manualDatetime').value;
+  let nextTime; const now = new Date();
+  if (dtVal) nextTime = new Date(dtVal);
+  else if (hours > 0) nextTime = new Date(now.getTime() + hours * 3600000);
+  else { showToast('Укажите время'); return; }
+  state.timers[currentEditBandId] = { startTime: now.toISOString(), nextChangeTime: nextTime.toISOString() };
+  saveState(); closeTimeModal(); renderHome(); showToast('⏱ Время установлено');
+}
+
+// ============ КАЛЕНДАРЬ ============
+function changeMonth(delta) {
+  calendarDate.setMonth(calendarDate.getMonth() + delta);
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const year = calendarDate.getFullYear();
+  const month = calendarDate.getMonth();
+  const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+  document.getElementById('calendarTitle').textContent = `${monthNames[month]} ${year}`;
+
+  const firstDay = new Date(year, month, 1);
+  const lastDay = new Date(year, month + 1, 0);
+  const startWeekday = (firstDay.getDay() + 6) % 7; // Пн=0
+  const daysInMonth = lastDay.getDate();
+  const today = new Date(); today.setHours(0,0,0,0);
+
+  // Прогноз потребления по каждому виду
+  const forecasts = state.settings.bands.map(band => {
+    const qty = getQuantityPerChange(band);
+    const changesPerDay = 24 / band.periodHours;
+    const perDay = qty * changesPerDay;
+    return { band, perDay, qty };
+  });
+
+  // Считаем остаток на начало месяца
+  let currentStocks = {};
+  state.settings.bands.forEach(b => { currentStocks[b.id] = b.remaining; });
+  
+  // Восстанавливаем историю потреблений до начала месяца
+  const monthStart = new Date(year, month, 1);
+  state.history.forEach(h => {
+    const d = new Date(h.timestamp);
+    if (d < monthStart && currentStocks[h.bandId] !== undefined) {
+      // "возвращаем" потраченное
+      currentStocks[h.bandId] += (h.quantity || 1);
+    }
+  });
+
+  const grid = document.getElementById('calendarGrid');
+  const weekdays = ['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
+  let html = weekdays.map(w => `<div class="calendar-weekday">${w}</div>`).join('');
+  
+  for (let i = 0; i < startWeekday; i++) html += '<div class="calendar-cell empty"></div>';
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const date = new Date(year, month, day);
+    const dateStr = formatDateISO(date);
+    const isToday = date.getTime() === today.getTime();
+    const isPast = date < today;
+    
+    // Сколько тяг нужно в этот день
+    let totalNeeded = 0;
+    forecasts.forEach(f => { totalNeeded += f.perDay; });
+    totalNeeded = Math.round(totalNeeded * 10) / 10;
+
+    // Остаток на конец дня
+    const dayStocks = {};
+    let allOk = true;
+    let anyLow = false;
+    forecasts.forEach(f => {
+      const startOfDay = currentStocks[f.band.id];
+      const endOfDay = startOfDay - f.perDay;
+      dayStocks[f.band.id] = endOfDay;
+      if (endOfDay < LOW_STOCK_THRESHOLD) anyLow = true;
+      if (endOfDay < 0) allOk = false;
+    });
+
+    // Обновляем currentStocks для следующего дня
+    forecasts.forEach(f => { currentStocks[f.band.id] = dayStocks[f.band.id]; });
+
+    const stockStr = Object.values(dayStocks).map(v => Math.max(0, Math.round(v))).join('/');
+    const classes = ['calendar-cell'];
+    if (isToday) classes.push('today');
+    if (isPast) classes.push('past');
+    if (anyLow) classes.push('low-stock');
+
+    html += `
+      <div class="${classes.join(' ')}">
+        <div class="day-num">${day}</div>
+        ${totalNeeded > 0 ? `<div class="day-count">-${totalNeeded}</div>` : ''}
+        <div class="day-stock">${stockStr}</div>
+      </div>
+    `;
+  }
+  grid.innerHTML = html;
+
+  // Прогноз
+  renderForecast();
+}
+
+function renderForecast() {
+  const container = document.getElementById('forecastContainer');
+  if (state.settings.bands.length === 0) { container.innerHTML = ''; return; }
+
+  const forecasts = state.settings.bands.map(band => {
+    const qty = getQuantityPerChange(band);
+    const changesPerDay = 24 / band.periodHours;
+    const perDay = qty * changesPerDay;
+    const daysLeft = perDay > 0 ? Math.floor(band.remaining / perDay) : Infinity;
+    const thresholdDays = Math.ceil(band.periodHours / 24) + DELIVERY_LAG_DAYS;
+    const orderUrgently = daysLeft < thresholdDays;
+    const orderDays = Math.max(0, daysLeft - DELIVERY_LAG_DAYS);
+    return { band, perDay, daysLeft, thresholdDays, orderUrgently, orderDays };
+  });
+
+  container.innerHTML = forecasts.map(f => {
+    let cls = 'ok';
+    let icon = '✓';
+    let statusText = 'Запас достаточный';
+    if (f.orderUrgently) { cls = 'danger'; icon = '🚨'; statusText = 'СРОЧНО закажите!'; }
+    else if (f.band.remaining < LOW_STOCK_THRESHOLD) { cls = ''; icon = '⚠️'; statusText = 'Закажите в ближайшие ' + f.orderDays + ' дн.'; }
+
+    const daysStr = f.daysLeft === Infinity ? '∞' : f.daysLeft;
+    return `
+      <div class="forecast-card ${cls}">
+        <div class="forecast-row">
+          <span style="display:flex;align-items:center;gap:6px">
+            <span style="width:10px;height:10px;border-radius:50%;background:${f.band.color}"></span>
+            <b>${escapeHtml(f.band.name)}</b>
+          </span>
+          <span>${icon}</span>
+        </div>
+        <div class="forecast-row"><span>Остаток</span><span class="val">${f.band.remaining} шт</span></div>
+        <div class="forecast-row"><span>Расход</span><span class="val">${f.perDay.toFixed(1)} шт/день</span></div>
+        <div class="forecast-row"><span>Хватит на</span><span class="val">${daysStr} ${f.daysLeft !== Infinity ? pluralize(f.daysLeft, 'день', 'дня', 'дней') : ''}</span></div>
+        <div class="forecast-row"><span>Заказать до</span><span class="val">${f.orderUrgently ? 'СЕГОДНЯ' : 'через ' + f.orderDays + ' дн.'}</span></div>
+        <div style="font-size:11px;color:#78350f;margin-top:6px;line-height:1.3">${statusText}${f.orderUrgently ? ' (период + ' + DELIVERY_LAG_DAYS + ' дн. лаг)' : ''}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+// ============ СТАТИСТИКА ============
+function renderStats() {
+  const now = new Date();
+  const todayStr = formatDateISO(now);
+  const weekAgo = new Date(now.getTime() - 7*24*3600000);
+  
+  const total = state.history.length;
+  const today = state.history.filter(h => formatDateISO(new Date(h.timestamp)) === todayStr).length;
+  const week = state.history.filter(h => new Date(h.timestamp) >= weekAgo).length;
+  
+  let spent = 0;
+  const usedPerBand = {};
+  state.history.forEach(h => { usedPerBand[h.bandId] = (usedPerBand[h.bandId] || 0) + (h.quantity || 1); });
+  state.settings.bands.forEach(b => {
+    const used = usedPerBand[b.id] || 0;
+    if (b.packCost > 0 && b.packSize > 0) {
+      spent += (used / b.packSize) * b.packCost;
+    }
+  });
+  
+  document.getElementById('statTotal').textContent = total;
+  document.getElementById('statToday').textContent = today;
+  document.getElementById('statWeek').textContent = week;
+  document.getElementById('statSpent').textContent = Math.round(spent) + ' ₽';
+
+  // Остатки
+  const stockStats = document.getElementById('stockStats');
+  stockStats.innerHTML = state.settings.bands.map(b => {
+    const qty = getQuantityPerChange(b);
+    const perDay = qty * (24 / b.periodHours);
+    const daysLeft = perDay > 0 ? Math.floor(b.remaining / perDay) : '∞';
+    const pct = b.totalPacks * b.packSize > 0 ? Math.max(0, Math.min(100, (b.remaining / (b.totalPacks * b.packSize)) * 100)) : 0;
+    const low = b.remaining < LOW_STOCK_THRESHOLD;
+    return `
+      <div class="card" style="padding:12px">
+        <div class="band-header" style="margin-bottom:8px">
+          <div class="band-dot" style="background:${b.color}"></div>
+          <div class="band-name">${escapeHtml(b.name)}</div>
+          <div class="band-stock ${low ? 'low' : ''}">${b.remaining} шт</div>
+        </div>
+        <div class="progress-bar" style="background:var(--border)">
+          <div class="progress-fill" style="width:${pct}%;background:${low ? 'var(--danger)' : 'var(--primary)'}"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--text-muted)">
+          <span>Хватит на ${daysLeft} ${daysLeft !== '∞' ? pluralize(daysLeft, 'день', 'дня', 'дней') : ''}</span>
+          <span>${b.perDay || perDay.toFixed(1)} шт/день</span>
+        </div>
+      </div>
+    `;
+  }).join('') || '<div class="empty-state">Нет тяг</div>';
+
+  renderChart();
+
+  const histList = document.getElementById('historyList');
+  if (state.history.length === 0) {
+    histList.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px">История пуста</div>';
+  } else {
+    const recent = [...state.history].reverse().slice(0, 15);
+    histList.innerHTML = recent.map(h => {
+      const band = state.settings.bands.find(b => b.id === h.bandId);
+      const d = new Date(h.timestamp);
+      const timeStr = d.toLocaleString('ru-RU', { day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit' });
+      return `
+        <div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border)">
+          <div class="band-dot" style="background:${band?.color || '#94a3b8'};width:10px;height:10px"></div>
+          <div style="flex:1;font-size:13px;font-weight:600">${escapeHtml(band?.name || 'Удалено')}</div>
+          <div style="font-size:12px;color:var(--primary);font-weight:700">-${h.quantity || 1}</div>
+          <div style="font-size:11px;color:var(--text-muted)">${timeStr}</div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function renderChart() {
+  const canvas = document.getElementById('chart');
+  const ctx = canvas.getContext('2d');
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = 160 * dpr;
+  ctx.scale(dpr, dpr);
+  const W = rect.width, H = 160;
+  ctx.clearRect(0, 0, W, H);
+  
+  const days = 14;
+  const data = []; const labels = [];
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const ds = formatDateISO(d);
+    const count = state.history.filter(h => formatDateISO(new Date(h.timestamp)) === ds).length;
+    data.push(count);
+    labels.push(d.toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' }));
+  }
+  
+  const max = Math.max(1, ...data);
+  const padding = { top: 15, right: 10, bottom: 30, left: 25 };
+  const chartW = W - padding.left - padding.right;
+  const chartH = H - padding.top - padding.bottom;
+  const barW = chartW / days * 0.7;
+  const gap = chartW / days * 0.3;
+  
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  ctx.font = '10px -apple-system, sans-serif';
+  ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) {
+    const y = padding.top + (chartH / 4) * i;
+    ctx.beginPath(); ctx.moveTo(padding.left, y); ctx.lineTo(W - padding.right, y); ctx.stroke();
+    ctx.fillText(Math.round(max - (max/4)*i), padding.left - 4, y + 3);
+  }
+  
+  data.forEach((v, i) => {
+    const x = padding.left + i * (chartW / days) + gap/2;
+    const barH = (v / max) * chartH;
+    const y = padding.top + chartH - barH;
+    const grad = ctx.createLinearGradient(0, y, 0, y + barH);
+    grad.addColorStop(0, '#0ea5e9'); grad.addColorStop(1, '#0369a1');
+    ctx.fillStyle = v > 0 ? grad : '#e2e8f0';
+    const r = Math.min(4, barW/2);
+    ctx.beginPath();
+    if (v > 0) {
+      ctx.moveTo(x + r, y); ctx.lineTo(x + barW - r, y);
+      ctx.quadraticCurveTo(x + barW, y, x + barW, y + r);
+      ctx.lineTo(x + barW, y + barH); ctx.lineTo(x, y + barH);
+      ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y);
+    } else { ctx.rect(x, y + barH - 2, barW, 2); }
+    ctx.fill();
+    if (i % 2 === 0) {
+      ctx.fillStyle = '#94a3b8'; ctx.textAlign = 'center';
+      ctx.font = '9px -apple-system, sans-serif';
+      ctx.fillText(labels[i], x + barW/2, H - padding.bottom + 14);
+    }
+  });
+}
+
+// ============ КОНСТРУКТОР ============
+function openConstructor(bandId) {
+  currentEditBandId = bandId;
+  const band = state.settings.bands.find(b => b.id === bandId);
+  document.getElementById('constructorTitle').textContent = `Конструктор: ${band.name}`;
+  constructorLinks = JSON.parse(JSON.stringify(band.links || []));
+  constructorSymmetric = band.symmetric !== false;
+  document.getElementById('symSwitch').classList.toggle('on', constructorSymmetric);
+  renderConstructor();
+  document.getElementById('constructorModal').classList.add('show');
+}
+
+function closeConstructor() {
+  const band = state.settings.bands.find(b => b.id === currentEditBandId);
+  if (band) {
+    band.links = constructorLinks;
+    band.symmetric = constructorSymmetric;
+  }
+  document.getElementById('constructorModal').classList.remove('show');
+  if (document.getElementById('tab-settings').classList.contains('active')) renderSettings();
+  currentEditBandId = null;
+}
+
+function toggleSymmetry() {
+  constructorSymmetric = !constructorSymmetric;
+  document.getElementById('symSwitch').classList.toggle('on', constructorSymmetric);
+}
+
+function clearLinks() {
+  constructorLinks = [];
+  renderConstructor();
+}
+
+function renderConstructor() {
+  const svg = document.getElementById('constructorSvg');
+  const W = 320, H = 260;
+  
+  // Фон — челюсти
+  let html = `
+    <defs>
+      <linearGradient id="jawGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fecaca"/>
+        <stop offset="1" stop-color="#fca5a5"/>
+      </linearGradient>
+    </defs>
+    <path d="M 30 70 Q 160 40 290 70 L 290 100 Q 160 80 30 100 Z" fill="url(#jawGrad)" stroke="#991b1b" stroke-width="1.5" opacity="0.6"/>
+    <path d="M 30 190 Q 160 220 290 190 L 290 160 Q 160 180 30 160 Z" fill="url(#jawGrad)" stroke="#991b1b" stroke-width="1.5" opacity="0.6"/>
+    <text x="160" y="25" text-anchor="middle" font-size="10" font-weight="700" fill="#991b1b" font-family="sans-serif">ВЕРХНЯЯ ЧЕЛЮСТЬ</text>
+    <text x="160" y="250" text-anchor="middle" font-size="10" font-weight="700" fill="#991b1b" font-family="sans-serif">НИЖНЯЯ ЧЕЛЮСТЬ</text>
+    <text x="10" y="135" font-size="9" fill="#64748b" font-family="sans-serif">Л</text>
+    <text x="305" y="135" font-size="9" fill="#64748b" font-family="sans-serif">П</text>
+  `;
+
+  // Линии связей
+  constructorLinks.forEach((link, idx) => {
+    const p1 = TEETH_POINTS[link.from];
+    const p2 = TEETH_POINTS[link.to];
+    if (p1 && p2) {
+      const color = state.settings.bands.find(b => b.id === currentEditBandId)?.color || '#f472b6';
+      html += `<path d="M ${p1.x} ${p1.y} Q ${(p1.x+p2.x)/2} ${(p1.y+p2.y)/2 + 15} ${p2.x} ${p2.y}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>`;
+    }
+  });
+
+  // Точки
+  Object.keys(TEETH_POINTS).forEach(key => {
+    const p = TEETH_POINTS[key];
+    const isUsed = constructorLinks.some(l => l.from === key || l.to === key);
+    const fill = isUsed ? '#10b981' : '#ffffff';
+    const stroke = isUsed ? '#059669' : '#64748b';
+    html += `<circle class="tooth-point ${isUsed ? 'used' : ''}" cx="${p.x}" cy="${p.y}" r="7" fill="${fill}" stroke="${stroke}" stroke-width="2" data-key="${key}"/>`;
+  });
+
+  // Подписи зубов (только центральные для читаемости)
+  const labelPoints = ['1', '3L', '6L', '3R', '6R'];
+  labelPoints.forEach(t => {
+    const up = TEETH_POINTS['U' + t];
+    const lo = TEETH_POINTS['L' + t];
+    if (up) html += `<text x="${up.x}" y="${up.y - 14}" text-anchor="middle" font-size="8" fill="#64748b" font-family="sans-serif">${t}</text>`;
+    if (lo) html += `<text x="${lo.x}" y="${lo.y + 20}" text-anchor="middle" font-size="8" fill="#64748b" font-family="sans-serif">${t}</text>`;
+  });
+
+  svg.innerHTML = html;
+
+  // Обработчики кликов
+  svg.querySelectorAll('.tooth-point').forEach(el => {
+    el.addEventListener('click', () => handlePointClick(el.dataset.key));
+  });
+
+  // Обновление инфо
+  document.getElementById('linkCount').textContent = constructorLinks.length;
+  document.getElementById('quantityDisplay').textContent = constructorLinks.length;
+
+  // Список связей
+  const list = document.getElementById('linkList');
+  if (constructorLinks.length === 0) {
+    list.innerHTML = '<div style="text-align:center;padding:10px;color:var(--text-muted);font-size:12px">Нажмите на две точки для создания связи</div>';
+  } else {
+    list.innerHTML = constructorLinks.map((l, i) => {
+      const fromName = formatPointName(l.from);
+      const toName = formatPointName(l.to);
+      return `<div class="link-item">
+        <span style="color:var(--primary);font-weight:700">${fromName}</span>
+        <span style="color:var(--text-muted)">→</span>
+        <span style="color:var(--primary);font-weight:700">${toName}</span>
+        <button class="remove" onclick="removeLink(${i})">×</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+function formatPointName(key) {
+  const p = TEETH_POINTS[key];
+  if (!p) return key;
+  const jaw = p.jaw === 'upper' ? 'Верх' : 'Низ';
+  const side = p.tooth.endsWith('L') ? 'Л' : p.tooth.endsWith('R') ? 'П' : '';
+  const num = p.tooth.replace(/[LR]/g, '');
+  return `${jaw} ${toothNames[num]}${side ? ' ' + side : ''}`;
+}
+
+let selectedPoint = null;
+function handlePointClick(key) {
+  const p = TEETH_POINTS[key];
+  if (!p) return;
+
+  if (!selectedPoint) {
+    selectedPoint = key;
+    return;
+  }
+
+  if (selectedPoint === key) { selectedPoint = null; renderConstructor(); return; }
+
+  const p1 = TEETH_POINTS[selectedPoint];
+  // Должна быть связь верх-низ
+  if (p1.jaw === p.jaw) {
+    showToast('⚠ Одна точка должна быть сверху, другая снизу');
+    selectedPoint = null;
+    renderConstructor();
+    return;
+  }
+
+  let from = p1.jaw === 'upper' ? selectedPoint : key;
+  let to = p1.jaw === 'upper' ? key : selectedPoint;
+
+  // Проверка дубликата
+  if (constructorLinks.some(l => l.from === from && l.to === to)) {
+    showToast('Такая связь уже есть');
+    selectedPoint = null;
+    renderConstructor();
+    return;
+  }
+
+  constructorLinks.push({ from, to });
+
+  // Симметрия
+  if (constructorSymmetric) {
+    const mirror = (k) => {
+      const pt = TEETH_POINTS[k];
+      if (pt.tooth === '1') return k;
+      const side = pt.tooth.endsWith('L') ? 'R' : pt.tooth.endsWith('R') ? 'L' : '';
+      const num = pt.tooth.replace(/[LR]/g, '');
+      return (pt.jaw === 'upper' ? 'U' : 'L') + num + side;
+    };
+    const mFrom = mirror(from);
+    const mTo = mirror(to);
+    if (mFrom !== from || mTo !== to) {
+      if (!constructorLinks.some(l => l.from === mFrom && l.to === mTo)) {
+        constructorLinks.push({ from: mFrom, to: mTo });
+      }
+    }
+  }
+
+  selectedPoint = null;
+  renderConstructor();
+}
+
+function removeLink(idx) {
+  constructorLinks.splice(idx, 1);
+  renderConstructor();
+}
+
+// ============ НАСТРОЙКИ ============
+function renderSettings() {
+  document.getElementById('startDate').value = state.settings.startDate || '';
+  document.getElementById('endDate').value = state.settings.endDate || '';
+  
+  const container = document.getElementById('bandsSettings');
+  if (state.settings.bands.length === 0) {
+    container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:13px">Добавьте первый вид тяг</div>';
+    return;
+  }
+  
+  container.innerHTML = state.settings.bands.map(band => {
+    const qty = getQuantityPerChange(band);
+    return `
+      <div class="band-item" data-id="${band.id}">
+        <div class="band-item-header">
+          <div class="band-dot" style="background:${band.color}"></div>
+          <input type="text" class="form-input" value="${escapeHtml(band.name)}" data-field="name" style="flex:1;padding:6px 10px;font-size:14px;font-weight:600">
+          <button class="band-remove" onclick="removeBand('${band.id}')">×</button>
+        </div>
+        <div class="form-row">
+          <div>
+            <label class="form-label">Период (часов)</label>
+            <input type="number" class="form-input" value="${band.periodHours}" data-field="periodHours" min="1" step="1">
+          </div>
+          <div>
+            <label class="form-label">Размер пачки</label>
+            <select class="form-select" data-field="packSize">
+              <option value="50" ${band.packSize == 50 ? 'selected' : ''}>50 шт</option>
+              <option value="100" ${band.packSize == 100 ? 'selected' : ''}>100 шт</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:8px">
+          <div>
+            <label class="form-label">Цена пачки (₽)</label>
+            <input type="number" class="form-input" value="${band.packCost}" data-field="packCost" min="0" step="10">
+          </div>
+          <div>
+            <label class="form-label">Кол-во пачек</label>
+            <input type="number" class="form-input" value="${band.totalPacks}" data-field="totalPacks" min="0" step="1">
+          </div>
+        </div>
+        <div class="form-row" style="margin-top:8px">
+          <div>
+            <label class="form-label">Остаток (шт)</label>
+            <input type="number" class="form-input" value="${band.remaining}" data-field="remaining" min="0" step="1">
+          </div>
+          <div>
+            <label class="form-label">Тяг на замену</label>
+            <div style="padding:11px 14px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:15px;font-weight:700;color:var(--primary)">${qty} шт</div>
+          </div>
+        </div>
+        <div class="pack-info">
+          <div><div class="label">Всего</div><div class="val">${band.totalPacks * band.packSize} шт</div></div>
+          <div><div class="label">Цена/шт</div><div class="val">${band.packSize > 0 ? (band.packCost / band.packSize).toFixed(1) : 0} ₽</div></div>
+          <div><div class="label">Сумма</div><div class="val">${band.totalPacks * band.packCost} ₽</div></div>
+        </div>
+        <div style="margin-top:10px">
+          <label class="form-label">Цвет</label>
+          <div class="color-picker">
+            ${COLORS.map(c => `<div class="color-option ${c === band.color ? 'selected' : ''}" style="background:${c}" onclick="selectColor('${band.id}','${c}')"></div>`).join('')}
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" style="width:100%;margin-top:10px" onclick="openConstructor('${band.id}')">
+          🔧 Настроить схему установки
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function selectColor(bandId, color) {
+  const band = state.settings.bands.find(b => b.id === bandId);
+  if (band) band.color = color;
+  renderSettings();
+}
+
+function addBand() {
+  const id = 'b' + Date.now();
+  state.settings.bands.push({
+    id, name: 'Новая тяга', color: COLORS[state.settings.bands.length % COLORS.length],
+    periodHours: 12, packSize: 100, packCost: 400, totalPacks: 1, remaining: 100,
+    links: [], symmetric: true
+  });
+  saveState();
+  renderSettings();
+}
+
+function removeBand(id) {
+  if (!confirm('Удалить этот вид тяг?')) return;
+  state.settings.bands = state.settings.bands.filter(b => b.id !== id);
+  delete state.timers[id];
+  state.history = state.history.filter(h => h.bandId !== id);
+  saveState();
+  renderSettings();
+}
+
+function saveSettings() {
+  state.settings.startDate = document.getElementById('startDate').value;
+  state.settings.endDate = document.getElementById('endDate').value;
+  
+  document.querySelectorAll('.band-item').forEach(el => {
+    const id = el.dataset.id;
+    const band = state.settings.bands.find(b => b.id === id);
+    if (!band) return;
+    band.name = el.querySelector('[data-field="name"]').value.trim() || 'Без названия';
+    band.periodHours = parseFloat(el.querySelector('[data-field="periodHours"]').value) || 12;
+    band.packSize = parseInt(el.querySelector('[data-field="packSize"]').value) || 100;
+    band.packCost = parseFloat(el.querySelector('[data-field="packCost"]').value) || 0;
+    band.totalPacks = parseInt(el.querySelector('[data-field="totalPacks"]').value) || 0;
+    band.remaining = parseInt(el.querySelector('[data-field="remaining"]').value) || 0;
+  });
+  
+  saveState();
+  showToast('✓ Настройки сохранены');
+  setTimeout(() => switchTab('home'), 500);
+}
+
+// ============ ЭКСПОРТ/ИМПОРТ ============
+function exportData() {
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `braces-bands-${formatDateISO(new Date())}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('📤 Данные экспортированы');
+}
+
+function importData(event) {
+  const file = event.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.settings && data.history !== undefined) {
+        state = data; saveState();
+        showToast('✓ Данные импортированы'); renderHome();
+      } else showToast('⚠ Неверный формат');
+    } catch(err) { showToast('⚠ Ошибка чтения'); }
+  };
+  reader.readAsText(file); event.target.value = '';
+}
+
+function resetAll() {
+  if (!confirm('Удалить ВСЕ данные?')) return;
+  if (!confirm('Вы уверены?')) return;
+  localStorage.removeItem(STORAGE_KEY); location.reload();
+}
+
+// ============ УТИЛИТЫ ============
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function pluralize(n, one, two, five) {
+  n = Math.abs(n) % 100; const n1 = n % 10;
+  if (n > 10 && n < 20) return five;
+  if (n1 > 1 && n1 < 5) return two;
+  if (n1 === 1) return one;
+  return five;
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ============ ТИКИ ============
+function tick() {
+  if (document.getElementById('tab-home').classList.contains('active')) renderHome();
+  // Проверка алармов
+  state.settings.bands.forEach(band => {
+    const timer = state.timers[band.id];
+    if (timer && timer.nextChangeTime) {
+      const remaining = new Date(timer.nextChangeTime).getTime() - Date.now();
+      if (remaining <= 0 && !activeAlarmBandId) {
+        const dismissedAt = state.dismissedAlarms[band.id] || 0;
+        if (Date.now() - dismissedAt > 60000) triggerAlarm(band);
+      }
+    }
+  });
+}
+
+// ============ ИНИЦИАЛИЗАЦИЯ ============
+loadState();
+renderHome();
+setInterval(tick, 1000);
+
+window.addEventListener('beforeunload', saveState);
+window.addEventListener('resize', () => {
+  if (document.getElementById('tab-stats').classList.contains('active')) renderChart();
+});
+
+document.getElementById('constructorModal').addEventListener('click', (e) => {
+  if (e.target.id === 'constructorModal') closeConstructor();
+});
+document.getElementById('timeModal').addEventListener('click', (e) => {
+  if (e.target.id === 'timeModal') closeTimeModal();
+});
+
+// Активация аудио по первому клику
+document.addEventListener('touchstart', () => {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  }
+}, { once: true });
+document.addEventListener('click', () => {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+  }
+}, { once: true });
+</script>
+</body>
+</html>
+```
