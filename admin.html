@@ -8,20 +8,22 @@
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f0f9ff;color:#0f172a}
 header{background:linear-gradient(135deg,#0ea5e9,#0369a1);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
-header h1{font-size:18px}
+header h1{font-size:18px;display:flex;align-items:center;gap:10px}
+#newTicketBadge{background:#ef4444;color:#fff;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:700;display:none}
 .container{max-width:1200px;margin:0 auto;padding:20px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:24px}
 .stat-card{background:#fff;padding:16px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .stat-value{font-size:28px;font-weight:700;color:#0ea5e9}
 .stat-label{font-size:11px;color:#64748b;margin-top:4px}
 .tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:2px solid #e2e8f0;overflow-x:auto}
-.tab{padding:10px 16px;background:none;border:none;font-size:13px;font-weight:600;color:#64748b;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;font-family:inherit}
+.tab{padding:10px 16px;background:none;border:none;font-size:13px;font-weight:600;color:#64748b;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;font-family:inherit;position:relative}
 .tab.active{color:#0ea5e9;border-bottom-color:#0ea5e9}
 .tab-content{display:none}
 .tab-content.active{display:block}
 .user-list,.ticket-list{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
 .user-item,.ticket-item{padding:14px 18px;border-bottom:1px solid #e2e8f0}
 .user-item:last-child,.ticket-item:last-child{border-bottom:none}
+.ticket-item.new{background:#fef3c7;border-left:4px solid #f59e0b}
 .user-email,.ticket-subject{font-weight:600;font-size:14px}
 .user-meta,.ticket-meta{font-size:11px;color:#64748b;margin-top:4px}
 .user-actions,.ticket-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
@@ -61,7 +63,7 @@ header h1{font-size:18px}
 </head>
 <body>
 <header>
-<h1>🔐 Админ-панель</h1>
+<h1>🔐 Админ-панель <span id="newTicketBadge">0</span></h1>
 <button class="btn btn-primary" onclick="logout()">Выйти</button>
 </header>
 <div class="container">
@@ -100,12 +102,68 @@ header h1{font-size:18px}
 <script>
 let currentResetEmail=null;
 let allTickets=[];
+let lastCheckedTicket=null;
+let audioNotification=null;
+let newTicketCount=0;
+
+function initAudioNotification(){
+if(!audioNotification){
+try{audioNotification=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
+}
+}
+
+function playNotificationSound(){
+initAudioNotification();
+if(!audioNotification)return;
+try{
+const osc=audioNotification.createOscillator();
+const gain=audioNotification.createGain();
+osc.connect(gain);
+gain.connect(audioNotification.destination);
+osc.type='sine';
+osc.frequency.value=880;
+gain.gain.setValueAtTime(0.3,audioNotification.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.01,audioNotification.currentTime+0.5);
+osc.start(audioNotification.currentTime);
+osc.stop(audioNotification.currentTime+0.5);
+}catch(e){}
+}
+
+function sendSystemNotification(title,body){
+if('Notification' in window && Notification.permission==='granted'){
+try{new Notification(title,{body,icon:'🦷',tag:'new-ticket'})}catch(e){}
+}
+}
+
+function requestNotificationPermission(){
+if('Notification' in window && Notification.permission==='default'){
+Notification.requestPermission();
+}
+}
+
+function updateNewTicketBadge(){
+const badge=document.getElementById('newTicketBadge');
+if(newTicketCount>0){
+badge.textContent=newTicketCount;
+badge.style.display='inline-block';
+document.title=`(${newTicketCount}) Админ-панель`;
+}else{
+badge.style.display='none';
+document.title='Админ-панель — Тяги для брекетов';
+}
+}
 
 auth.onAuthStateChanged(async user=>{
 if(!user){window.location.href='login.html';return}
 const doc=await db.collection('users').doc(user.uid).get();
 if(!doc.exists||doc.data().role!=='admin'){alert('Доступ запрещён');window.location.href='index.html'}
-else{loadStats();loadUsers();loadTickets()}
+else{
+requestNotificationPermission();
+loadStats();
+loadUsers();
+loadTickets();
+startTicketPolling();
+}
 });
 
 async function loadStats(){
@@ -155,7 +213,7 @@ try{await auth.sendPasswordResetEmail(currentResetEmail);showToast('✓ Пись
 catch(error){showToast('Ошибка: '+error.message,true)}
 }
 
-async function loadTickets(){
+async function loadTickets(showNotification=false){
 const ticketsSnap=await db.collection('tickets').orderBy('createdAt','desc').get();
 const list=document.getElementById('ticketList');
 allTickets=[];
@@ -163,15 +221,18 @@ ticketsSnap.forEach(doc=>allTickets.push({id:doc.id,...doc.data()}));
 if(allTickets.length===0){list.innerHTML='<div style="padding:30px;text-align:center;color:#64748b">Нет тикетов</div>';return}
 const typeLabels={question:'❓ Вопрос',problem:'⚠️ Проблема',request:'📝 Запрос'};
 const statusLabels={open:'Открыт',resolved:'Решён',closed:'Закрыт'};
+let newTickets=0;
 list.innerHTML=allTickets.map(t=>{
 const time=t.createdAt?new Date(t.createdAt.seconds*1000).toLocaleString('ru-RU'):'—';
+const isNew=showNotification && (!lastCheckedTicket || (t.createdAt?.seconds||0) > lastCheckedTicket);
+if(isNew)newTickets++;
 let messagesHtml='';
 if(t.messages&&t.messages.length){
 messagesHtml='<div class="ticket-messages">'+t.messages.map(m=>{
 const mTime=m.timestamp?(m.timestamp.seconds?new Date(m.timestamp.seconds*1000).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):''):'';
 return`<div class="ticket-message ${m.role}"><div class="role">${m.role==='admin'?'👨‍💼 Админ':'👤 '+escapeHtml(t.userEmail||'Пользователь')}</div><div>${escapeHtml(m.text||'')}</div><div class="meta">${mTime}</div></div>`}).join('')+'</div>';
 }
-return`<div class="ticket-item">
+return`<div class="ticket-item ${isNew?'new':''}">
 <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
 <div class="ticket-subject">${escapeHtml(t.subject||'Без темы')} <span class="ticket-status status-${t.status||'open'}">${statusLabels[t.status]||'Открыт'}</span></div>
 <div style="font-size:11px;color:#64748b">${typeLabels[t.type]||t.type}</div>
@@ -186,6 +247,18 @@ ${messagesHtml}
 <button class="btn btn-danger" onclick="deleteTicket('${t.id}')">🗑</button>
 </div>
 </div>`}).join('');
+
+if(newTickets>0 && showNotification){
+newTicketCount+=newTickets;
+updateNewTicketBadge();
+playNotificationSound();
+sendSystemNotification('🎫 Новый тикет',`Получено ${newTickets} новых тикетов`);
+showToast(`🎫 ${newTickets} новых тикетов!`);
+const lastTicket=allTickets[0];
+if(lastTicket && lastTicket.createdAt){
+lastCheckedTicket=lastTicket.createdAt.seconds;
+}
+}
 }
 
 async function sendReply(ticketId){
@@ -231,6 +304,10 @@ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
 document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
 event.target.classList.add('active');
 document.getElementById('tab-'+tab).classList.add('active');
+if(tab==='tickets'){
+newTicketCount=0;
+updateNewTicketBadge();
+}
 }
 
 function logout(){auth.signOut().then(()=>window.location.href='login.html')}
@@ -243,6 +320,14 @@ setTimeout(()=>toast.className='toast',3000);
 }
 
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function startTicketPolling(){
+setInterval(()=>{
+if(document.getElementById('tab-tickets').classList.contains('active')){
+loadTickets(true);
+}
+},30000);
+}
 </script>
 </body>
 </html>
