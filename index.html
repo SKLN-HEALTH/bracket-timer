@@ -28,7 +28,7 @@ main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;p
 .tab-content.active{display:block}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:4px 0 calc(4px + var(--safe-bottom));z-index:100;box-shadow:0 -2px 12px rgba(0,0,0,.04);max-width:640px;margin:0 auto}
-.tab-btn{flex:1;background:none;border:none;padding:6px 2px;color:var(--muted);font-size:9px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font-family:inherit}
+.tab-btn{flex:1;background:none;border:none;padding:6px 2px;color:var(--muted);font-size:9px;font-weight:600;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font-family:inherit;position:relative}
 .tab-btn svg{width:20px;height:20px}
 .tab-btn.active{color:var(--primary)}
 .card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.04);border:1px solid var(--border)}
@@ -88,11 +88,8 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .color-option.selected{border-color:var(--text);transform:scale(1.15)}
 .constructor-wrap{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border-radius:14px;padding:12px;margin-bottom:12px}
 .constructor-svg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;position:relative;background:#fff;border-radius:10px;border:1px solid var(--border);touch-action:pan-x;max-width:100%}
-.constructor-svg{width:600px;height:340px;display:block;touch-action:none;user-select:none;-webkit-user-select:none}.zoom-controls{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
-.zoom-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text);font-family:inherit}
-.zoom-btn:active{background:var(--bg)}
-.zoom-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
-.zoom-label{font-size:11px;color:var(--muted);margin-left:auto}.tooth-hit{cursor:pointer;fill:transparent;pointer-events:all;touch-action:none}
+.constructor-svg{width:600px;height:340px;display:block;user-select:none;-webkit-user-select:none}
+.tooth-hit{cursor:pointer;fill:transparent;pointer-events:all}
 .tooth-point{pointer-events:none;transition:fill .15s, stroke .15s}
 .scheme-list{margin-top:10px;max-height:220px;overflow-y:auto}
 .scheme-item{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#fff;border-radius:8px;margin-bottom:4px;font-size:11px;border-left:4px solid var(--primary)}
@@ -144,6 +141,12 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .band-indicator{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#fff;border-radius:8px;font-size:11px;font-weight:600;margin-left:8px;border:1px solid var(--border)}
 .band-indicator-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
 .loop-hint{font-size:11px;color:var(--primary);background:#e0f2fe;padding:6px 10px;border-radius:8px;margin-top:8px;text-align:center}
+.zoom-controls{display:flex;gap:6px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+.zoom-btn{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer;color:var(--text);font-family:inherit}
+.zoom-btn:active{background:var(--bg)}
+.zoom-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+.zoom-label{font-size:11px;color:var(--muted);margin-left:auto}
+.scroll-hint{font-size:10px;color:var(--muted);text-align:center;margin-top:4px}
 .bell-modal-list{max-height:60vh;overflow-y:auto}
 .bell-item{padding:10px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start}
 .bell-item:last-child{border-bottom:none}
@@ -227,15 +230,13 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <div class="zoom-controls">
 <button class="zoom-btn" onclick="setZoom(0.5)">50%</button>
 <button class="zoom-btn" onclick="setZoom(0.7)">70%</button>
-<button class="zoom-btn active" onclick="setZoom(1)" id="zoom100">100%</button>
+<button class="zoom-btn active" onclick="setZoom(1)">100%</button>
 <button class="zoom-btn" onclick="setZoom(1.3)">130%</button>
 <button class="zoom-btn" onclick="setZoom(1.6)">160%</button>
 <button class="zoom-btn" onclick="setZoom(2)">200%</button>
 <span class="zoom-label" id="zoomLabel">Масштаб: 100%</span>
 </div>
-  <div id="scrollHint" style="font-size:10px;color:var(--muted);text-align:center;margin-top:4px;display:none">
-← Двигайте пальцем влево-вправо →
-</div>
+<div id="scrollHint" class="scroll-hint" style="display:none">← Двигайте пальцем влево-вправо →</div>
 <div class="constructor-svg-wrap" id="svgWrap">
 <svg id="constructorSvg" class="constructor-svg" viewBox="0 0 600 340"></svg>
 </div>
@@ -393,142 +394,24 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 </button>
 </nav>
 </div>
-<div class="modal-overlay" id="timeModal">
-<div class="modal">
-<div class="modal-handle"></div>
-<div class="modal-title" id="timeModalTitle">Установить время</div>
-<div class="form-group">
-<label class="form-label">Следующая замена через (часов)</label>
-<input type="number" class="form-input" id="manualHours" min="0.5" max="720" step="0.5">
-</div>
-<div class="form-group">
-<label class="form-label">Или дата и время</label>
-<input type="datetime-local" class="form-input" id="manualDatetime">
-</div>
-<div style="display:flex;gap:8px;margin-top:16px">
-<button class="btn btn-secondary" onclick="closeTimeModal()">Отмена</button>
-<button class="btn btn-primary" onclick="applyManualTime()">Применить</button>
-</div>
-</div>
-</div>
-<div class="modal-overlay" id="groupModal">
-<div class="modal">
-<div class="modal-handle"></div>
-<div class="modal-title">Редактировать группу</div>
-<div class="form-group">
-<label class="form-label">Название</label>
-<input type="text" class="form-input" id="groupNameInput">
-</div>
-<div class="form-group">
-<label class="form-label">Период замены (часов)</label>
-<input type="number" class="form-input" id="groupPeriodInput" min="1" step="1">
-</div>
-<div style="display:flex;gap:8px;margin-top:16px">
-<button class="btn btn-danger" onclick="deleteGroup()">Удалить</button>
-<button class="btn btn-primary" onclick="saveGroupModal()">Сохранить</button>
-</div>
-</div>
-</div>
-<div class="modal-overlay" id="purchaseModal">
-<div class="modal">
-<div class="modal-handle"></div>
-<div class="modal-title">🛒 Добавить покупку пачки</div>
-<div class="form-group">
-<label class="form-label">Вид тяг</label>
-<select class="form-select" id="purchaseBand"></select>
-</div>
-<div class="form-row">
-<div>
-<label class="form-label">Кол-во пачек</label>
-<input type="number" class="form-input" id="purchasePacks" min="1" value="1">
-</div>
-<div>
-<label class="form-label">Штук в пачке</label>
-<input type="number" class="form-input" id="purchasePackSize" min="1" value="100">
-</div>
-</div>
-<div class="form-group">
-<label class="form-label">Цена за пачку (₽)</label>
-<input type="number" class="form-input" id="purchasePrice" min="0" value="0">
-</div>
-<div class="form-group">
-<label class="form-label">Дата покупки</label>
-<input type="date" class="form-input" id="purchaseDate">
-</div>
-<div style="display:flex;gap:8px;margin-top:16px">
-<button class="btn btn-secondary" onclick="closePurchaseModal()">Отмена</button>
-<button class="btn btn-success" onclick="addPurchase()">Добавить</button>
-</div>
-<div class="section-title" style="margin-top:16px">История покупок</div>
-<div id="purchaseHistory"></div>
-</div>
-</div>
-<div class="modal-overlay" id="brokenModal">
-<div class="modal">
-<div class="modal-handle"></div>
-<div class="modal-title">⚠️ Порвалась тяга</div>
-<div id="brokenGroupInfo" style="font-size:13px;color:var(--muted);margin-bottom:14px"></div>
-<div class="form-group">
-<label class="form-label">Сколько тяг порвалось?</label>
-<input type="number" class="form-input" id="brokenCount" min="1" value="1">
-</div>
-<div style="font-size:12px;color:var(--muted);margin-bottom:14px">
-Таймер не сбрасывается. Остаток уменьшится.
-</div>
-<div style="display:flex;gap:8px">
-<button class="btn btn-secondary" onclick="closeBrokenModal()">Отмена</button>
-<button class="btn btn-warning" onclick="confirmBroken()">Списать</button>
-</div>
-</div>
-</div>
-<div class="modal-overlay" id="bellModal">
-<div class="modal">
-<div class="modal-handle"></div>
-<div class="modal-title">
-<span id="bellModalTitle">Уведомления</span>
-<button class="btn btn-sm btn-secondary" onclick="markAllRead()" style="flex:0;padding:6px 12px;font-size:11px">✓ Все прочитаны</button>
-</div>
-<div class="bell-modal-list" id="bellList"></div>
-<button class="btn btn-secondary btn-block" onclick="closeBellModal()">Закрыть</button>
-</div>
-</div>
-<div class="modal-overlay" id="ticketModal">
-<div class="modal">
-<div class="modal-handle"></div>
-<div class="modal-title" id="ticketModalTitle">Новый тикет</div>
-<div class="form-group">
-<label class="form-label">Тема</label>
-<input type="text" class="form-input" id="ticketSubject" placeholder="Кратко опишите суть">
-</div>
-<div class="form-group">
-<label class="form-label">Описание</label>
-<textarea class="form-textarea" id="ticketDescription" placeholder="Подробно опишите вопрос или проблему..."></textarea>
-</div>
-<div style="display:flex;gap:8px;margin-top:16px">
-<button class="btn btn-secondary" onclick="closeTicketModal()">Отмена</button>
-<button class="btn btn-primary" onclick="sendTicket()">Отправить</button>
-</div>
-</div>
-</div>
-<div class="alarm-overlay" id="alarmOverlay">
-<div class="alarm-icon">🔔</div>
-<div class="alarm-title" id="alarmTitle">Пора менять тяги!</div>
-<div class="alarm-text" id="alarmText">Время вышло</div>
-<button class="alarm-btn" onclick="dismissAlarm()">Отключить</button>
-</div>
+<div class="modal-overlay" id="timeModal"><div class="modal"><div class="modal-handle"></div><div class="modal-title" id="timeModalTitle">Установить время</div><div class="form-group"><label class="form-label">Следующая замена через (часов)</label><input type="number" class="form-input" id="manualHours" min="0.5" max="720" step="0.5"></div><div class="form-group"><label class="form-label">Или дата и время</label><input type="datetime-local" class="form-input" id="manualDatetime"></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-secondary" onclick="closeTimeModal()">Отмена</button><button class="btn btn-primary" onclick="applyManualTime()">Применить</button></div></div></div>
+<div class="modal-overlay" id="groupModal"><div class="modal"><div class="modal-handle"></div><div class="modal-title">Редактировать группу</div><div class="form-group"><label class="form-label">Название</label><input type="text" class="form-input" id="groupNameInput"></div><div class="form-group"><label class="form-label">Период замены (часов)</label><input type="number" class="form-input" id="groupPeriodInput" min="1" step="1"></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-danger" onclick="deleteGroup()">Удалить</button><button class="btn btn-primary" onclick="saveGroupModal()">Сохранить</button></div></div></div>
+<div class="modal-overlay" id="purchaseModal"><div class="modal"><div class="modal-handle"></div><div class="modal-title">🛒 Добавить покупку пачки</div><div class="form-group"><label class="form-label">Вид тяг</label><select class="form-select" id="purchaseBand"></select></div><div class="form-row"><div><label class="form-label">Кол-во пачек</label><input type="number" class="form-input" id="purchasePacks" min="1" value="1"></div><div><label class="form-label">Штук в пачке</label><input type="number" class="form-input" id="purchasePackSize" min="1" value="100"></div></div><div class="form-group"><label class="form-label">Цена за пачку (₽)</label><input type="number" class="form-input" id="purchasePrice" min="0" value="0"></div><div class="form-group"><label class="form-label">Дата покупки</label><input type="date" class="form-input" id="purchaseDate"></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-secondary" onclick="closePurchaseModal()">Отмена</button><button class="btn btn-success" onclick="addPurchase()">Добавить</button></div><div class="section-title" style="margin-top:16px">История покупок</div><div id="purchaseHistory"></div></div></div>
+<div class="modal-overlay" id="brokenModal"><div class="modal"><div class="modal-handle"></div><div class="modal-title">⚠️ Порвалась тяга</div><div id="brokenGroupInfo" style="font-size:13px;color:var(--muted);margin-bottom:14px"></div><div class="form-group"><label class="form-label">Сколько тяг порвалось?</label><input type="number" class="form-input" id="brokenCount" min="1" value="1"></div><div style="font-size:12px;color:var(--muted);margin-bottom:14px">Таймер не сбрасывается. Остаток уменьшится.</div><div style="display:flex;gap:8px"><button class="btn btn-secondary" onclick="closeBrokenModal()">Отмена</button><button class="btn btn-warning" onclick="confirmBroken()">Списать</button></div></div></div>
+<div class="modal-overlay" id="bellModal"><div class="modal"><div class="modal-handle"></div><div class="modal-title"><span id="bellModalTitle">Уведомления</span><button class="btn btn-sm btn-secondary" onclick="markAllRead()" style="flex:0;padding:6px 12px;font-size:11px">✓ Все прочитаны</button></div><div class="bell-modal-list" id="bellList"></div><button class="btn btn-secondary btn-block" onclick="closeBellModal()">Закрыть</button></div></div>
+<div class="modal-overlay" id="ticketModal"><div class="modal"><div class="modal-handle"></div><div class="modal-title" id="ticketModalTitle">Новый тикет</div><div class="form-group"><label class="form-label">Тема</label><input type="text" class="form-input" id="ticketSubject" placeholder="Кратко опишите суть"></div><div class="form-group"><label class="form-label">Описание</label><textarea class="form-textarea" id="ticketDescription" placeholder="Подробно опишите вопрос или проблему..."></textarea></div><div style="display:flex;gap:8px;margin-top:16px"><button class="btn btn-secondary" onclick="closeTicketModal()">Отмена</button><button class="btn btn-primary" onclick="sendTicket()">Отправить</button></div></div></div>
+<div class="alarm-overlay" id="alarmOverlay"><div class="alarm-icon">🔔</div><div class="alarm-title" id="alarmTitle">Пора менять тяги!</div><div class="alarm-text" id="alarmText">Время вышло</div><button class="alarm-btn" onclick="dismissAlarm()">Отключить</button></div>
 <div class="toast" id="toast"></div>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
-// ============ FIREBASE + АВТОРИЗАЦИЯ + ОБЛАКО ============
+// ============ FIREBASE ============
 let firebaseReady=false;
 let currentUserData=null;
 let cloudSaveTimeout=null;
-
 function setCloudStatus(txt){const el=document.getElementById('cloudStatus');if(el)el.textContent=txt}
-
 function checkAuth(){
 if(typeof auth==='undefined'||typeof db==='undefined'){setCloudStatus(' · офлайн');return}
 firebaseReady=true;
@@ -551,7 +434,6 @@ saveLoginHistory(user);
 })
 })
 }
-
 async function saveLoginHistory(user){
 try{
 await db.collection('users').doc(user.uid).collection('loginHistory').add({
@@ -562,7 +444,6 @@ language:navigator.language
 });
 }catch(e){}
 }
-
 async function saveToCloud(){
 if(!firebaseReady||!auth.currentUser)return;
 setCloudStatus(' · ☁️');
@@ -571,7 +452,6 @@ await db.collection('users').doc(auth.currentUser.uid).set({appData:state,update
 setCloudStatus(' · ✓');
 }catch(e){setCloudStatus(' · ⚠')}
 }
-
 async function loadFromCloud(){
 if(!firebaseReady||!auth.currentUser)return null;
 try{
@@ -580,22 +460,18 @@ if(doc.exists&&doc.data().appData)return doc.data().appData;
 }catch(e){}
 return null;
 }
-
 function debouncedCloudSave(){clearTimeout(cloudSaveTimeout);cloudSaveTimeout=setTimeout(saveToCloud,1200)}
-
 async function forceSync(){
 if(!firebaseReady||!auth.currentUser){showToast('Нет подключения к облаку');return}
 showToast('Синхронизация...');
 await saveToCloud();
 showToast('✓ Данные в облаке');
 }
-
 function logout(){
 if(!confirm('Выйти из аккаунта?'))return;
 if(firebaseReady&&auth){auth.signOut().then(()=>{window.location.href='login.html'}).catch(()=>{window.location.href='login.html'})}
 else{window.location.href='login.html'}
 }
-
 async function loadLoginHistory(){
 if(!firebaseReady||!auth.currentUser){document.getElementById('loginHistory').innerHTML='<div style="text-align:center;padding:10px;color:var(--muted);font-size:12px">Нет подключения</div>';return}
 const container=document.getElementById('loginHistory');
@@ -613,7 +489,6 @@ html+=`<div class="login-item"><div>${time}</div><div class="login-device">${esc
 container.innerHTML=html;
 }catch(e){container.innerHTML='<div style="text-align:center;padding:10px;color:var(--danger);font-size:12px">Ошибка загрузки</div>'}
 }
-
 function changePassword(){
 const current=document.getElementById('currentPassword').value;
 const newP=document.getElementById('newPassword').value;
@@ -633,7 +508,6 @@ const msgs={'auth/wrong-password':'Неверный текущий пароль'
 showToast('Ошибка: '+(msgs[err.code]||err.message));
 });
 }
-
 async function deleteMyAccount(){
 if(!confirm('Удалить аккаунт? Все данные будут потеряны.'))return;
 if(!confirm('Это действие необратимо. Продолжить?'))return;
@@ -656,23 +530,9 @@ let lastCheckedReply=null;
 let audioNotification=null;
 let unreadTicketReplies=0;
 let ticketPollingInterval=null;
-// Загружаем время последней проверки из localStorage
-try{
-const saved=localStorage.getItem('lastCheckedReply');
-if(saved)lastCheckedReply=parseInt(saved);
-}catch(e){}
-function saveLastCheckedReply(){
-try{localStorage.setItem('lastCheckedReply',''+lastCheckedReply)}catch(e){}
-}
-function initAudioNotification(){
-if(!audioNotification){
-try{audioNotification=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
-}
-if(audioNotification&&audioNotification.state==='suspended'){
-audioNotification.resume().catch(()=>{});
-}
-}
-
+try{const s=localStorage.getItem('lastCheckedReply');if(s)lastCheckedReply=parseInt(s)}catch(e){}
+function saveLastCheckedReply(){try{localStorage.setItem('lastCheckedReply',''+lastCheckedReply)}catch(e){}}
+function initAudioNotification(){if(!audioNotification){try{audioNotification=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(audioNotification&&audioNotification.state==='suspended')audioNotification.resume().catch(()=>{})}
 function playNotificationSound(){
 initAudioNotification();
 if(!audioNotification)return;
@@ -692,35 +552,14 @@ osc.stop(now+delay+0.3);
 });
 }catch(e){}
 }
-
 function sendSystemNotification(title,body){
 if('Notification' in window && Notification.permission==='granted'){
-try{
-const n=new Notification(title,{body,icon:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="80" font-size="80">🦷</text></svg>',tag:'ticket-'+Date.now()});
-n.onclick=()=>{window.focus();n.close();switchTab('account');switchAccountTab('tickets')};
-setTimeout(()=>n.close(),8000);
-}catch(e){}
+try{const n=new Notification(title,{body,icon:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="80" font-size="80">🦷</text></svg>',tag:'ticket-'+Date.now()});n.onclick=()=>{window.focus();n.close();switchTab('account');switchAccountTab('tickets')};setTimeout(()=>n.close(),8000)}catch(e){}
 }
 }
-
-function requestNotificationPermission(){
-if('Notification' in window && Notification.permission==='default'){
-Notification.requestPermission().then(p=>{
-if(p==='granted')showToast('🔔 Уведомления включены');
-});
-}
-}
-
-function openTicketModal(type){
-currentTicketType=type;
-const titles={question:'❓ Вопрос',problem:'⚠️ Проблема',request:'📝 Запрос'};
-document.getElementById('ticketModalTitle').textContent=titles[type]||'Новый тикет';
-document.getElementById('ticketSubject').value='';
-document.getElementById('ticketDescription').value='';
-document.getElementById('ticketModal').classList.add('show');
-}
+function requestNotificationPermission(){if('Notification' in window && Notification.permission==='default'){Notification.requestPermission().then(p=>{if(p==='granted')showToast('🔔 Уведомления включены')})}}
+function openTicketModal(type){currentTicketType=type;const titles={question:'❓ Вопрос',problem:'⚠️ Проблема',request:'📝 Запрос'};document.getElementById('ticketModalTitle').textContent=titles[type]||'Новый тикет';document.getElementById('ticketSubject').value='';document.getElementById('ticketDescription').value='';document.getElementById('ticketModal').classList.add('show')}
 function closeTicketModal(){document.getElementById('ticketModal').classList.remove('show')}
-
 async function sendTicket(){
 const subject=document.getElementById('ticketSubject').value.trim();
 const description=document.getElementById('ticketDescription').value.trim();
@@ -743,12 +582,8 @@ closeTicketModal();
 loadTickets();
 }catch(e){showToast('Ошибка: '+e.message)}
 }
-
 async function loadTickets(checkNew=false){
-if(!firebaseReady||!auth.currentUser){
-document.getElementById('ticketsList').innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Нет подключения</div>';
-return;
-}
+if(!firebaseReady||!auth.currentUser){document.getElementById('ticketsList').innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Нет подключения</div>';return}
 const container=document.getElementById('ticketsList');
 try{
 const snap=await db.collection('tickets').where('userId','==',auth.currentUser.uid).get();
@@ -792,8 +627,6 @@ html+=`<div class="ticket-message ${m.role}" style="${isNewReply?'background:#fe
 html+=`</div>`;
 });
 container.innerHTML=html;
-
-// ВСЕГДА обновляем lastCheckedReply до времени последнего ответа админа
 tickets.forEach(t=>{
 if(t.messages){
 t.messages.forEach(m=>{
@@ -807,7 +640,6 @@ lastCheckedReply=msgTime;
 }
 });
 saveLastCheckedReply();
-
 if(newReplies>0){
 unreadTicketReplies+=newReplies;
 updateAccountBadge();
@@ -820,7 +652,6 @@ console.error('Tickets load error:',e);
 container.innerHTML='<div style="text-align:center;padding:20px;color:var(--danger);font-size:13px">Ошибка загрузки</div>'
 }
 }
-
 function updateAccountBadge(){
 const tab=document.querySelector('.tab-btn[data-tab="account"]');
 if(!tab)return;
@@ -839,20 +670,14 @@ badge.style.display='flex';
 badge.style.display='none';
 }
 }
-
 function switchAccountTab(tab){
 document.querySelectorAll('.account-tab').forEach(t=>t.classList.remove('active'));
 document.querySelector(`.account-tab[data-acc="${tab}"]`).classList.add('active');
 document.getElementById('accountProfile').style.display=tab==='profile'?'block':'none';
 document.getElementById('accountTickets').style.display=tab==='tickets'?'block':'none';
 if(tab==='profile')loadLoginHistory();
-if(tab==='tickets'){
-loadTickets(false);
-unreadTicketReplies=0;
-updateAccountBadge();
+if(tab==='tickets'){loadTickets(false);unreadTicketReplies=0;updateAccountBadge()}
 }
-}
-
 function startTicketPolling(){
 requestNotificationPermission();
 if(ticketPollingInterval)clearInterval(ticketPollingInterval);
@@ -899,7 +724,6 @@ if(qty>0)totalPerDay+=qty*(24/group.periodHours);
 });
 if(totalPerDay===0)return;
 const daysLeft=Math.floor(band.remaining/totalPerDay);
-const thresholdDays=DELIVERY_LAG_DAYS+1;
 if(band.remaining<LOW_STOCK_THRESHOLD)alerts.push({type:'stock',category:'stock',icon:'📦',title:'Мало тяг: '+band.name,text:`Осталось ${band.remaining} шт, хватит на ${daysLeft} дн.`,time:new Date()});
 });
 return alerts;
@@ -943,13 +767,7 @@ ${escapeHtml(a.text)}
 }
 document.getElementById('bellModal').classList.add('show');
 }
-function markAlertRead(type,id){
-if(type==='replacements')readAlerts.replacements.add(id);
-else readAlerts.stock.add(id);
-saveReadAlerts();
-openBellModal(type);
-updateBellBadges();
-}
+function markAlertRead(type,id){if(type==='replacements')readAlerts.replacements.add(id);else readAlerts.stock.add(id);saveReadAlerts();openBellModal(type);updateBellBadges()}
 function markAllRead(){
 const type=document.getElementById('bellModalTitle').textContent.includes('Замены')?'replacements':'stock';
 const alerts=getAlerts().filter(a=>a.category===type);
@@ -970,7 +788,6 @@ const STORAGE_KEY='braces_bands_v8';
 const COLORS=['#f472b6','#a855f7','#0ea5e9','#10b981','#f59e0b','#ef4444','#6366f1','#14b8a6','#ffffff'];
 const DELIVERY_LAG_DAYS=3;
 const LOW_STOCK_THRESHOLD=200;
-
 const TEETH_FDI=[];
 const TEETH_FDI_MAP={};
 (function(){
@@ -992,7 +809,6 @@ TEETH_FDI.push(tooth);
 TEETH_FDI_MAP[id]=tooth;
 });
 })();
-
 const TEETH_ALT=[];
 const TEETH_ALT_MAP={};
 (function(){
@@ -1014,7 +830,6 @@ TEETH_ALT.push(tooth);
 TEETH_ALT_MAP[id]=tooth;
 }
 })();
-
 const FDI_TO_ALT={};
 const ALT_TO_FDI={};
 (function(){
@@ -1029,7 +844,6 @@ FDI_TO_ALT['f'+f]='a'+(17+i);
 ALT_TO_FDI['a'+(17+i)]='f'+f;
 });
 })();
-
 let state={
 settings:{startDate:'',endDate:'',bands:[],groups:[],sleepStart:'23:00',sleepEnd:'07:00',activeSlots:null},
 timers:{},
@@ -1043,11 +857,14 @@ let currentPath=[];
 let constructorSymmetric=false;
 let constructorBandId='';
 let currentNotation='fdi';
+let currentCheatTab='active';
 let audioCtx=null;
 let alarmInterval=null;
 let activeAlarmGroupId=null;
 let saveDebounce=null;
 let brokenGroupId=null;
+let currentZoom=1;
+let isDragging=false;
 
 function normalizeState(s){
 if(!s.settings)s.settings={};
@@ -1065,7 +882,6 @@ return s;
 }
 
 async function loadState(){
-// 1. Облако
 if(firebaseReady){
 const cloud=await loadFromCloud();
 if(cloud){
@@ -1075,17 +891,14 @@ migrateData();
 return;
 }
 }
-// 2. Локально
 try{
 const saved=localStorage.getItem(STORAGE_KEY);
-if(state.readAlerts){readAlerts.replacements=new Set(state.readAlerts.replacements||[]);readAlerts.stock=new Set(state.readAlerts.stock||[]);}  
 if(saved){
 state=normalizeState(JSON.parse(saved));
 migrateData();
 return;
 }
 }catch(e){}
-// 3. Чистый старт — БЕЗ демо-данных
 state={
 settings:{startDate:'',endDate:'',bands:[],groups:[],sleepStart:'23:00',sleepEnd:'07:00',activeSlots:new Array(48).fill(1)},
 timers:{},history:[],dismissedAlarms:{},archive:[],purchases:[]
@@ -1110,8 +923,8 @@ if(changed)saveState();
 function saveState(){
 try{
 state.readAlerts={replacements:[...readAlerts.replacements],stock:[...readAlerts.stock]};
-localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
-catch(e){}
+localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+}catch(e){}
 debouncedCloudSave();
 }
 function debouncedSave(){clearTimeout(saveDebounce);saveDebounce=setTimeout(saveState,300)}
@@ -1141,6 +954,15 @@ let mq;
 if(quadrant===1)mq=2;else if(quadrant===2)mq=1;
 else if(quadrant===3)mq=4;else mq=3;
 return 'f'+(mq*10+toothNum);
+}
+function getMirrorToothAlt(toothId){
+const tooth=TEETH_ALT_MAP[toothId];
+if(!tooth)return null;
+if(tooth.jaw==='upper'){
+return 'a'+(17-tooth.number);
+}else{
+return 'a'+(49-tooth.number);
+}
 }
 
 // ============ ПРОВЕРКА ПЕРИОДА СНА ============
@@ -1437,7 +1259,9 @@ playBeep();
 alarmInterval=setInterval(playBeep,1500);
 }catch(e){}
 }
-function stopAlarmSound(){if(alarmInterval){clearInterval(alarmInterval);alarmInterval=null}}
+function stopAlarmSound(){
+if(alarmInterval){clearInterval(alarmInterval);alarmInterval=null}
+}
 function dismissAlarm(){
 stopAlarmSound();
 document.getElementById('alarmOverlay').classList.remove('show');
@@ -1448,7 +1272,6 @@ saveState();
 activeAlarmGroupId=null;
 renderHome();
 }
-
 function openTimeModal(groupId){
 currentEditGroupId=groupId;
 const group=state.settings.groups.find(g=>g.id===groupId);
@@ -1480,8 +1303,6 @@ else{showToast('Укажите время');return}
 state.timers[currentEditGroupId]={startTime:now.toISOString(),nextChangeTime:nextTime.toISOString()};
 saveState();closeTimeModal();renderHome();showToast('⏱ Время установлено');
 }
-
-// ============ КОНСТРУКТОР ============
 function setNotation(not){
 currentNotation=not;
 document.querySelectorAll('.notation-toggle button').forEach(b=>b.classList.remove('active'));
@@ -1540,39 +1361,20 @@ if(!pointId)return null;
 if(target==='fdi')return pointId;
 return FDI_TO_ALT[pointId]||null;
 }
-  let currentZoom=1;
+
+// ============ ЗУМ + СКРОЛЛ ============
 function setZoom(z){
 currentZoom=z;
 const svg=document.getElementById('constructorSvg');
 const wrap=document.getElementById('svgWrap');
-// Меняем РЕАЛЬНЫЙ размер SVG — тогда скролл работает
 svg.style.width=(600*z)+'px';
 svg.style.height=(340*z)+'px';
-// Убираем transform — он ломает скролл
-svg.style.transform='none';
-// Скролл всегда включён при зуме > 100%
 wrap.style.overflowX=z>=1?'auto':'hidden';
 document.getElementById('zoomLabel').textContent='Масштаб: '+Math.round(z*100)+'%';
-document.querySelectorAll('.zoom-btn').forEach(b=>b.classList.remove('active'));
-const pct=Math.round(z*100);
-document.querySelectorAll('.zoom-btn').forEach(b=>{
-if(b.textContent===pct+'%')b.classList.add('active');
-  // Показываем подсказку о скролле
+document.querySelectorAll('.zoom-btn').forEach(b=>{b.classList.remove('active');if(b.textContent===Math.round(z*100)+'%')b.classList.add('active')});
+if(z>1){const ms=wrap.scrollWidth-wrap.clientWidth;if(ms>0)wrap.scrollLeft=ms/2}
 const hint=document.getElementById('scrollHint');
-if(hint){
-if(z>1){
-hint.style.display='block';
-setTimeout(()=>{hint.style.display='none'},3000);
-}else{
-hint.style.display='none';
-}
-}
-});
-// Если зум > 100%, прокручиваем в центр
-if(z>1){
-const maxScroll=wrap.scrollWidth-wrap.clientWidth;
-if(maxScroll>0)wrap.scrollLeft=maxScroll/2;
-}
+if(hint){if(z>1){hint.style.display='block';setTimeout(()=>{hint.style.display='none'},3000)}else hint.style.display='none'}
 }
 function autoZoom(){
 const w=window.innerWidth-40;
@@ -1580,16 +1382,37 @@ if(w<400)setZoom(0.6);
 else if(w<500)setZoom(0.75);
 else if(w<600)setZoom(0.9);
 else setZoom(1);
-// Сбрасываем скролл в начало
 const wrap=document.getElementById('svgWrap');
 if(wrap)wrap.scrollLeft=0;
 }
+function setupTouchScroll(){
+const wrap=document.getElementById('svgWrap');
+if(!wrap)return;
+let startX=0,startScrollLeft=0;
+wrap.addEventListener('touchstart',function(e){
+if(currentZoom<=1)return;
+startX=e.touches[0].pageX;
+startScrollLeft=wrap.scrollLeft;
+isDragging=false;
+},{passive:true});
+wrap.addEventListener('touchmove',function(e){
+if(currentZoom<=1)return;
+const x=e.touches[0].pageX;
+const walk=startX-x;
+if(Math.abs(walk)>5)isDragging=true;
+wrap.scrollLeft=startScrollLeft+walk;
+},{passive:true});
+wrap.addEventListener('touchend',function(){isDragging=false});
+wrap.addEventListener('touchcancel',function(){isDragging=false});
+}
+
 function renderConstructorSvg(){
 const svg=document.getElementById('constructorSvg');
 const groupId=document.getElementById('constructorGroup').value;
 const group=state.settings.groups.find(g=>g.id===groupId);
 const W=600,H=340;
 const teeth=getTeethForNotation();
+const teethMap=getTeethMapForNotation();
 let html=`
 <defs>
 <linearGradient id="gumGrad" x1="0" y1="0" x2="0" y2="1">
@@ -1624,9 +1447,13 @@ html+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="#94a3b8
 }
 }
 };
-(group.schemes||[]).forEach(scheme=>drawScheme(scheme.points,getBandColor(scheme.bandId),0.85,''));
+(group.schemes||[]).forEach(scheme=>{
+drawScheme(scheme.points,getBandColor(scheme.bandId),0.85,'');
+});
 const currentColor=getBandColor(constructorBandId);
-if(currentPath.length>0)drawScheme(currentPath,currentColor,0.9,'6,4');
+if(currentPath.length>0){
+drawScheme(currentPath,currentColor,0.9,'6,4');
+}
 const usedFDI=new Set();
 (group.schemes||[]).forEach(s=>s.points.forEach(p=>usedFDI.add(p)));
 currentPath.forEach(p=>usedFDI.add(p));
@@ -1647,17 +1474,34 @@ html+=`<circle class="tooth-hit" cx="${tooth.x}" cy="${tooth.y}" r="22" data-fdi
 });
 svg.innerHTML=html;
 svg.querySelectorAll('.tooth-hit').forEach(el=>{
-el.addEventListener('click',(e)=>{e.stopPropagation();handlePointClick(el.dataset.fdi)});
-el.addEventListener('touchend',(e)=>{e.preventDefault();e.stopPropagation();handlePointClick(el.dataset.fdi)},{passive:false});
+el.addEventListener('click',(e)=>{
+e.stopPropagation();
+handlePointClick(el.dataset.fdi);
+});
+el.addEventListener('touchend',(e)=>{
+if(isDragging)return;
+e.preventDefault();
+e.stopPropagation();
+handlePointClick(el.dataset.fdi);
+},{passive:false});
 });
 }
+
 function handlePointClick(fdiId){
-if(currentPath.includes(fdiId)){showToast('Точка уже в цепочке');return}
-if(currentPath.length>=6){showToast('Максимум 6 точек');return}
+if(currentPath.includes(fdiId)){
+showToast('Точка уже в цепочке');
+return;
+}
+if(currentPath.length>=6){
+showToast('Максимум 6 точек');
+return;
+}
 currentPath.push(fdiId);
 if(constructorSymmetric){
 const mirrorKey=getMirrorToothFDI(fdiId);
-if(mirrorKey&&!currentPath.includes(mirrorKey)&&mirrorKey!==fdiId&&currentPath.length<6)currentPath.push(mirrorKey);
+if(mirrorKey&&!currentPath.includes(mirrorKey)&&mirrorKey!==fdiId&&currentPath.length<6){
+currentPath.push(mirrorKey);
+}
 }
 renderConstructorSvg();
 updateConstructorInfo();
@@ -1670,19 +1514,32 @@ hint.style.display='block';
 const last=currentNotation==='fdi'?currentPath[currentPath.length-1]:convertPointToNotation(currentPath[currentPath.length-1],'alt');
 const first=currentNotation==='fdi'?currentPath[0]:convertPointToNotation(currentPath[0],'alt');
 hint.textContent=`🔵 Замкнётся: ${last} → ${first}`;
-}else hint.style.display='none';
+}else{
+hint.style.display='none';
+}
 }
 function undoPoint(){
 if(currentPath.length===0)return;
-if(constructorSymmetric&&currentPath.length>=2){currentPath.pop();currentPath.pop()}
-else currentPath.pop();
+if(constructorSymmetric&&currentPath.length>=2){
+currentPath.pop();currentPath.pop();
+}else{
+currentPath.pop();
+}
 renderConstructorSvg();
 updateConstructorInfo();
 updateLoopHint();
 }
-function clearCurrentPath(){currentPath=[];renderConstructorSvg();updateConstructorInfo();updateLoopHint()}
+function clearCurrentPath(){
+currentPath=[];
+renderConstructorSvg();
+updateConstructorInfo();
+updateLoopHint();
+}
 function finishPath(){
-if(currentPath.length<2){showToast('Минимум 2 точки');return}
+if(currentPath.length<2){
+showToast('Минимум 2 точки');
+return;
+}
 const groupId=document.getElementById('constructorGroup').value;
 const group=state.settings.groups.find(g=>g.id===groupId);
 if(!group)return;
@@ -1700,17 +1557,31 @@ showToast('✓ Тяга замкнута');
 function updateSchemeName(idx,name){
 const groupId=document.getElementById('constructorGroup').value;
 const group=state.settings.groups.find(g=>g.id===groupId);
-if(group&&group.schemes[idx]){group.schemes[idx].name=name;saveState()}
+if(group&&group.schemes[idx]){
+group.schemes[idx].name=name;
+saveState();
+}
 }
 function updateSchemeBand(idx,bandId){
 const groupId=document.getElementById('constructorGroup').value;
 const group=state.settings.groups.find(g=>g.id===groupId);
-if(group&&group.schemes[idx]){group.schemes[idx].bandId=bandId;saveState();renderConstructorSvg();renderSchemeList()}
+if(group&&group.schemes[idx]){
+group.schemes[idx].bandId=bandId;
+saveState();
+renderConstructorSvg();
+renderSchemeList();
+}
 }
 function removeScheme(idx){
 const groupId=document.getElementById('constructorGroup').value;
 const group=state.settings.groups.find(g=>g.id===groupId);
-if(group){group.schemes.splice(idx,1);saveState();renderConstructorSvg();renderSchemeList();updateConstructorInfo()}
+if(group){
+group.schemes.splice(idx,1);
+saveState();
+renderConstructorSvg();
+renderSchemeList();
+updateConstructorInfo();
+}
 }
 function toggleSymmetry(){
 constructorSymmetric=!constructorSymmetric;
@@ -1759,20 +1630,25 @@ grid.innerHTML='';
 for(let i=0;i<48;i++){
 const cell=document.createElement('div');
 cell.className='timeline-cell';
-if(sleepSlots.has(i))cell.classList.add('sleep');
-else if(slots[i]===1)cell.classList.add('active');
+if(sleepSlots.has(i)){
+cell.classList.add('sleep');
+}else if(slots[i]===1){
+cell.classList.add('active');
+}
 cell.addEventListener('click',()=>{
-if(sleepSlots.has(i)){showToast('Это время сна');return}
+if(sleepSlots.has(i)){
+showToast('Это время сна');
+return;
+}
 state.settings.activeSlots[i]=state.settings.activeSlots[i]===1?0:1;
 debouncedSave();
 renderTimeline();
 });
 grid.appendChild(cell);
 }
-document.getElementById('activeHoursCount').textContent=getActiveHours()+' ч/день';
+const activeHours=getActiveHours();
+document.getElementById('activeHoursCount').textContent=activeHours+' ч/день';
 }
-
-// ============ ШПАРГАЛКА ============
 function renderCheat(){
 const container=document.getElementById('cheatContent');
 if(state.settings.groups.length===0){
@@ -1841,8 +1717,6 @@ svg+=`<text x="${tooth.x}" y="${tooth.y+yOff}" text-anchor="middle" font-size="9
 svg+=`</svg>`;
 return svg;
 }
-
-// ============ СКЛАД ============
 function renderStock(){
 const list=document.getElementById('stockList');
 if(state.settings.bands.length===0){
@@ -1877,8 +1751,11 @@ return`
 }
 function openPurchaseModal(){
 const select=document.getElementById('purchaseBand');
-if(state.settings.bands.length===0)select.innerHTML='<option value="">Сначала добавьте вид</option>';
-else select.innerHTML=state.settings.bands.map(b=>`<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+if(state.settings.bands.length===0){
+select.innerHTML='<option value="">Сначала добавьте вид</option>';
+}else{
+select.innerHTML=state.settings.bands.map(b=>`<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+}
 document.getElementById('purchasePacks').value=1;
 document.getElementById('purchasePackSize').value=100;
 document.getElementById('purchasePrice').value=0;
@@ -1932,8 +1809,6 @@ state.purchases=state.purchases.filter(p=>p.id!==id);
 saveState();
 renderPurchaseHistory();
 }
-
-// ============ НАСТРОЙКИ ============
 function renderSettings(){
 document.getElementById('startDate').value=state.settings.startDate||'';
 document.getElementById('endDate').value=state.settings.endDate||'';
@@ -2021,17 +1896,27 @@ debouncedSave();
 function autoSaveBand(bandId,field,value){
 const band=state.settings.bands.find(b=>b.id===bandId);
 if(!band)return;
-if(field==='packSize'||field==='packCost'||field==='totalPacks'||field==='remaining')band[field]=parseFloat(value)||0;
-else band[field]=value;
+if(field==='packSize'||field==='packCost'||field==='totalPacks'||field==='remaining'){
+band[field]=parseFloat(value)||0;
+}else{
+band[field]=value;
+}
 debouncedSave();
 }
 function selectColor(bandId,color){
 const band=state.settings.bands.find(b=>b.id===bandId);
-if(band){band.color=color;saveState();renderSettings()}
+if(band){
+band.color=color;
+saveState();
+renderSettings();
+}
 }
 function addBand(){
 const id='b'+Date.now();
-state.settings.bands.push({id,name:'Новая тяга',color:COLORS[state.settings.bands.length%COLORS.length],packSize:100,packCost:400,totalPacks:1,remaining:100});
+state.settings.bands.push({
+id,name:'Новая тяга',color:COLORS[state.settings.bands.length%COLORS.length],
+packSize:100,packCost:400,totalPacks:1,remaining:100
+});
 saveState();
 renderSettings();
 }
@@ -2103,6 +1988,7 @@ if(!confirm('Удалить ВСЕ данные (включая облако)?')
 if(!confirm('Вы уверены?'))return;
 localStorage.removeItem(STORAGE_KEY);
 localStorage.removeItem('readAlerts');
+localStorage.removeItem('lastCheckedReply');
 if(firebaseReady&&auth.currentUser){
 db.collection('users').doc(auth.currentUser.uid).set({appData:null},{merge:true}).catch(()=>{});
 }
@@ -2122,6 +2008,7 @@ t.textContent=msg;t.classList.add('show');
 clearTimeout(t._timer);
 t._timer=setTimeout(()=>t.classList.remove('show'),2200);
 }
+
 function tick(){
 const activeTab=document.querySelector('.tab-content.active');
 if(activeTab&&activeTab.id==='tab-home')renderHome();
@@ -2145,19 +2032,14 @@ setTimeout(async()=>{
 await loadState();
 renderHome();
 autoZoom();
+setupTouchScroll();
 if(firebaseReady && auth.currentUser){
 startTicketPolling();
 }
 },300);
 setInterval(tick,1000);
-  window.addEventListener('resize',()=>{autoZoom()});
 window.addEventListener('beforeunload',saveState);
-document.addEventListener('visibilitychange',()=>{
-if(!document.hidden && firebaseReady && auth.currentUser){
-if(!ticketPollingInterval)startTicketPolling();
-loadTickets(true);
-}
-});
+window.addEventListener('resize',()=>{autoZoom()});
 document.getElementById('timeModal').addEventListener('click',(e)=>{if(e.target.id==='timeModal')closeTimeModal()});
 document.getElementById('groupModal').addEventListener('click',(e)=>{if(e.target.id==='groupModal')document.getElementById('groupModal').classList.remove('show')});
 document.getElementById('purchaseModal').addEventListener('click',(e)=>{if(e.target.id==='purchaseModal')closePurchaseModal()});
