@@ -672,10 +672,8 @@ async function loadTickets(){
 if(!firebaseReady||!auth.currentUser){document.getElementById('ticketsList').innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Нет подключения</div>';return}
 const container=document.getElementById('ticketsList');
 try{
-// Убираем orderBy из запроса — Firestore не требует индекс
 const snap=await db.collection('tickets').where('userId','==',auth.currentUser.uid).get();
 if(snap.empty){container.innerHTML='<div class="empty-state"><div class="empty-state-icon">📭</div><div>Нет тикетов</div></div>';return}
-// Сортируем на клиенте
 const tickets=[];
 snap.forEach(doc=>tickets.push({id:doc.id,...doc.data()}));
 tickets.sort((a,b)=>{
