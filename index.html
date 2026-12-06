@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -15,8 +14,12 @@
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
 body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased;padding-top:var(--safe-top);padding-bottom:var(--safe-bottom)}
 #app{height:100%;display:flex;flex-direction:column;max-width:640px;margin:0 auto;position:relative}
-header{padding:14px 16px 10px;background:linear-gradient(135deg,var(--primary) 0%,#0369a1 100%);color:#fff;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;padding-top:calc(var(--safe-top) + 14px)}
-header h1{font-size:17px;font-weight:700;display:flex;align-items:center;gap:8px}
+header{padding:12px 14px 10px;background:linear-gradient(135deg,var(--primary) 0%,#0369a1 100%);color:#fff;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;padding-top:calc(var(--safe-top) + 12px);gap:10px}
+header h1{font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px;flex:1;min-width:0}
+header .logo{font-size:20px;flex-shrink:0}
+.bell-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;width:36px;height:36px;border-radius:10px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.bell-btn .badge{position:absolute;top:-4px;right:-4px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--primary)}
+.bell-btn .badge:empty{display:none}
 main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:12px 12px 90px}
 .tab-content{display:none;animation:fadeIn .25s ease}
 .tab-content.active{display:block}
@@ -31,30 +34,23 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .progress-card .value{font-size:20px;font-weight:700;margin-bottom:10px}
 .progress-bar{height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}
 .progress-fill{height:100%;background:#fff;border-radius:4px;transition:width .6s}
-.warning-banner{background:linear-gradient(135deg,#fef3c7,#fde68a);border:1px solid #f59e0b;border-radius:14px;padding:12px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start;animation:pulseWarn 2s infinite}
-@keyframes pulseWarn{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.4)}50%{box-shadow:0 0 0 8px rgba(245,158,11,0)}}
-.warning-banner .icon{font-size:22px;flex-shrink:0}
-.warning-banner .text{font-size:12px;color:#78350f;line-height:1.4}
-.warning-banner .text strong{display:block;font-size:13px;margin-bottom:2px}
-.group-card{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border:2px solid var(--primary);border-radius:16px;padding:14px;margin-bottom:12px;position:relative}
-.group-card.alarming{animation:alarmFlash .8s infinite}
-@keyframes alarmFlash{0%,100%{background:linear-gradient(135deg,#f0f9ff,#e0f2fe)}50%{background:#fee2e2}}
+.group-card{background:var(--card);border:2px solid var(--border);border-radius:16px;padding:14px;margin-bottom:12px;position:relative;transition:border-color .3s}
+.group-card.alarming{animation:alarmFlash .8s infinite;border-color:var(--danger)}
+.group-card.urgent{border-color:var(--warning)}
+@keyframes alarmFlash{0%,100%{background:var(--card)}50%{background:#fee2e2}}
 .group-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.group-icon{font-size:24px}
+.group-icon{font-size:22px}
 .group-name{font-size:15px;font-weight:700;flex:1}
 .group-edit{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px}
-.timer-display{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:10px 12px;background:#fff;border-radius:12px}
+.timer-display{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:10px 12px;background:var(--bg);border-radius:12px}
 .timer-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
-.timer-value{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text)}
+.timer-value{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text)}
 .timer-value.urgent{color:var(--danger)}
 .timer-progress{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:12px}
 .timer-progress-fill{height:100%;background:linear-gradient(90deg,var(--success),var(--warning));border-radius:3px;transition:width 1s linear}
 .timer-progress-fill.urgent{background:linear-gradient(90deg,var(--warning),var(--danger))}
-.group-schemes{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
-.scheme-chip{display:flex;align-items:center;gap:6px;padding:6px 10px;background:#fff;border-radius:8px;font-size:11px}
-.scheme-chip .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
-.scheme-chip .name{flex:1;font-weight:600}
-.scheme-chip .qty{color:var(--muted);font-size:10px}
+.group-info{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.group-info-chip{background:var(--bg);padding:4px 8px;border-radius:6px;font-size:11px;font-weight:600;color:var(--text)}
 .group-actions{display:flex;gap:8px}
 .btn{flex:1;padding:12px;border:none;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:transform .1s}
 .btn:active{transform:scale(.97)}
@@ -62,6 +58,7 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .btn-secondary{background:var(--bg);color:var(--text);border:1px solid var(--border)}
 .btn-danger{background:#fef2f2;color:var(--danger);border:1px solid #fecaca}
 .btn-success{background:linear-gradient(135deg,var(--success),#059669);color:#fff;box-shadow:0 4px 12px rgba(16,185,129,.3)}
+.btn-warning{background:linear-gradient(135deg,var(--warning),#d97706);color:#fff}
 .btn-sm{padding:8px 12px;font-size:12px}
 .btn-block{width:100%;margin-top:8px}
 .form-group{margin-bottom:14px}
@@ -104,20 +101,21 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .switch::after{content:'';position:absolute;top:2px;left:2px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .switch.on::after{transform:translateX(18px)}
 
-.calendar-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
-.calendar-title{font-size:15px;font-weight:700}
-.calendar-nav{background:var(--bg);border:1px solid var(--border);width:32px;height:32px;border-radius:10px;cursor:pointer;font-size:16px;color:var(--text)}
-.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-.calendar-weekday{text-align:center;font-size:10px;font-weight:700;color:var(--muted);padding:4px 0;text-transform:uppercase}
-.calendar-cell{aspect-ratio:1;background:var(--card);border:1px solid var(--border);border-radius:8px;padding:3px;display:flex;flex-direction:column;font-size:10px;position:relative;overflow:hidden}
-.calendar-cell.empty{background:transparent;border:none}
-.calendar-cell.today{border-color:var(--primary);border-width:2px}
-.calendar-cell.past{opacity:.5}
-.calendar-cell .day-num{font-weight:700;font-size:11px;color:var(--text)}
-.calendar-cell .day-count{font-size:9px;color:var(--primary);font-weight:700;margin-top:1px}
-.calendar-cell .day-stock{font-size:8px;color:var(--muted);margin-top:auto;line-height:1}
-.calendar-cell.low-stock{background:#fef2f2}
-.calendar-cell.low-stock .day-stock{color:var(--danger);font-weight:700}
+.notation-toggle{display:flex;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:10px;border:1px solid var(--border)}
+.notation-toggle button{flex:1;background:none;border:none;padding:8px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;border-radius:8px;font-family:inherit}
+.notation-toggle button.active{background:var(--card);color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+
+.timeline-wrap{background:#fff;border:1px solid var(--border);border-radius:12px;padding:10px;margin-top:10px}
+.timeline-label{font-size:11px;font-weight:600;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+.timeline-grid{display:grid;grid-template-columns:repeat(24,1fr);gap:2px}
+.timeline-cell{aspect-ratio:1;background:var(--bg);border-radius:3px;cursor:pointer;border:1px solid transparent;position:relative}
+.timeline-cell.active{background:var(--primary);border-color:var(--primary-dark)}
+.timeline-cell.sleep{background:#e0e7ff}
+.timeline-cell:hover{opacity:.8}
+.timeline-hours{display:flex;justify-content:space-between;font-size:9px;color:var(--muted);margin-top:4px}
+.timeline-legend{display:flex;gap:10px;margin-top:8px;font-size:10px;color:var(--muted)}
+.timeline-legend span{display:flex;align-items:center;gap:4px}
+.timeline-legend .dot{width:10px;height:10px;border-radius:2px}
 
 .alarm-overlay{position:fixed;inset:0;background:rgba(239,68,68,.95);z-index:3000;display:none;align-items:center;justify-content:center;flex-direction:column;color:#fff;padding:20px;text-align:center}
 .alarm-overlay.show{display:flex;animation:alarmPulse 1s infinite}
@@ -127,39 +125,6 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .alarm-title{font-size:24px;font-weight:800;margin-bottom:10px}
 .alarm-text{font-size:15px;margin-bottom:30px;opacity:.95}
 .alarm-btn{background:#fff;color:var(--danger);border:none;padding:16px 40px;border-radius:30px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 10px 30px rgba(0,0,0,.3)}
-
-.stock-card{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;border:1px solid var(--border)}
-.stock-header{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-.stock-dot{width:14px;height:14px;border-radius:50%;flex-shrink:0}
-.stock-name{font-size:15px;font-weight:700;flex:1}
-.stock-remaining{font-size:13px;font-weight:700;padding:4px 10px;border-radius:10px;background:var(--bg)}
-.stock-remaining.low{background:#fef2f2;color:var(--danger)}
-.stock-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:10px}
-.stock-stat{text-align:center;padding:8px;background:var(--bg);border-radius:8px}
-.stock-stat .val{font-size:16px;font-weight:800;color:var(--text)}
-.stock-stat .lbl{font-size:9px;color:var(--muted);margin-top:2px;text-transform:uppercase}
-.forecast-card{background:linear-gradient(135deg,#fef3c7,#fde68a);border:1px solid #f59e0b;border-radius:14px;padding:12px;margin-bottom:12px}
-.forecast-card.ok{background:linear-gradient(135deg,#d1fae5,#a7f3d0);border-color:#10b981}
-.forecast-card.danger{background:linear-gradient(135deg,#fee2e2,#fecaca);border-color:#ef4444}
-.forecast-row{display:flex;justify-content:space-between;align-items:center;font-size:13px;margin-bottom:4px}
-.forecast-row .val{font-weight:700}
-
-.cheat-tabs{display:flex;gap:6px;margin-bottom:12px}
-.cheat-tab{flex:1;padding:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;text-align:center;font-family:inherit}
-.cheat-tab.active{background:var(--primary);color:#fff;border-color:var(--primary)}
-.cheat-card{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:12px;border:1px solid var(--border)}
-.cheat-img{width:100%;aspect-ratio:16/10;background:linear-gradient(135deg,#e0f2fe,#f0f9ff);display:flex;align-items:center;justify-content:center;padding:12px}
-.cheat-img svg{width:100%;height:100%}
-.cheat-body{padding:14px}
-.cheat-title{font-size:15px;font-weight:700;margin-bottom:6px}
-.cheat-meta{font-size:11px;color:var(--muted);margin-bottom:8px}
-.cheat-schemes{margin-top:10px}
-.cheat-scheme-item{padding:8px;background:var(--bg);border-radius:8px;margin-bottom:6px}
-.cheat-scheme-name{font-size:12px;font-weight:600;margin-bottom:4px;color:var(--text)}
-.cheat-points{display:flex;flex-wrap:wrap;gap:4px}
-.cheat-point{background:#fff;padding:2px 6px;border-radius:4px;font-size:9px;font-weight:600;color:var(--primary);border:1px solid var(--border)}
-.cheat-actions{display:flex;gap:6px;margin-top:10px}
-.archived-badge{display:inline-block;background:var(--muted);color:#fff;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;margin-left:6px}
 
 .band-item{background:var(--bg);border-radius:12px;padding:12px;margin-bottom:10px}
 .band-item-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
@@ -177,27 +142,37 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .band-indicator{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#fff;border-radius:8px;font-size:11px;font-weight:600;margin-left:8px;border:1px solid var(--border)}
 .band-indicator-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
 
-.autosave-indicator{display:inline-block;font-size:10px;color:var(--success);margin-left:8px;opacity:0;transition:opacity .3s}
-.autosave-indicator.show{opacity:1}
-
 .loop-hint{font-size:11px;color:var(--primary);background:#e0f2fe;padding:6px 10px;border-radius:8px;margin-top:8px;text-align:center}
+
+.bell-modal-list{max-height:60vh;overflow-y:auto}
+.bell-item{padding:10px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start}
+.bell-item:last-child{border-bottom:none}
+.bell-item .icon{font-size:20px;flex-shrink:0}
+.bell-item .text{flex:1;font-size:13px;line-height:1.4}
+.bell-item .text strong{display:block;margin-bottom:2px}
+.bell-item .time{font-size:11px;color:var(--muted);margin-top:2px}
+
+.purchase-item{background:var(--bg);padding:10px;border-radius:10px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
+.purchase-item .dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.purchase-item .info{flex:1;font-size:13px}
+.purchase-item .info .name{font-weight:700}
+.purchase-item .info .meta{font-size:11px;color:var(--muted)}
 
 @media(max-width:380px){
 .timer-value{font-size:20px}
 .btn{font-size:13px;padding:10px}
-.calendar-cell{font-size:9px;padding:2px}
 }
 </style>
 </head>
 <body>
 <div id="app">
 <header>
-<h1><span style="font-size:22px">🦷</span> Тяги для брекетов</h1>
+<h1><span class="logo">🦷</span> Тяги для брекетов</h1>
+<button class="bell-btn" onclick="openBellModal()">🔔<span class="badge" id="bellBadge"></span></button>
 </header>
 
 <main>
 <div class="tab-content active" id="tab-home">
-<div id="warningsContainer"></div>
 <div class="card progress-card">
 <div class="label">До конца лечения</div>
 <div class="value" id="endDateDisplay">—</div>
@@ -205,27 +180,7 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 </div>
 <div class="section-title">Группы тяг</div>
 <div id="groupsList"></div>
-<button class="btn btn-secondary btn-block" onclick="switchTab('settings')">⚙ Настроить</button>
-</div>
-
-<div class="tab-content" id="tab-calendar">
-<div class="card">
-<div class="calendar-header">
-<button class="calendar-nav" onclick="changeMonth(-1)">‹</button>
-<div class="calendar-title" id="calendarTitle">—</div>
-<button class="calendar-nav" onclick="changeMonth(1)">›</button>
-</div>
-<div class="calendar-grid" id="calendarGrid"></div>
-</div>
-<div id="forecastContainer"></div>
-</div>
-
-<div class="tab-content" id="tab-stock">
-<div class="section-title">Остатки</div>
-<div id="stockList"></div>
-<div class="section-title">Прогноз закупок</div>
-<div id="stockForecast"></div>
-<button class="btn btn-secondary btn-block" onclick="switchTab('settings')">⚙ Управлять видами тяг</button>
+<button class="btn btn-secondary btn-block" onclick="switchTab('constructor')">🔧 Настроить схемы</button>
 </div>
 
 <div class="tab-content" id="tab-constructor">
@@ -238,8 +193,12 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <label class="form-label">Вид тяг для новых схем <span class="band-indicator" id="bandIndicator"></span></label>
 <select class="form-select" id="constructorBand" onchange="onConstructorBandChange()"></select>
 </div>
+<div class="notation-toggle">
+<button class="active" data-not="fdi" onclick="setNotation('fdi')">FDI (стомат.)</button>
+<button data-not="tubler" onclick="setNotation('tubler')">Тублер</button>
+</div>
 <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.4">
-Кликайте по зубам (FDI нумерация) — тяга это <b>круглая резинка</b>. При нажатии <b>"✓ Завершить тягу"</b> все точки соединятся в замкнутый контур.
+Кликайте по зубам — тяга это <b>круглая резинка</b>. Нажмите <b>"✓ Завершить"</b> — контур замкнётся.
 </div>
 <div class="constructor-wrap">
 <div class="constructor-svg-wrap">
@@ -250,54 +209,82 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <div>Зеркально на обе стороны</div>
 </div>
 <div class="constructor-info">
-<div>Текущая нить: <span class="count" id="currentPathCount">0</span> точек</div>
+<div>Точек: <span class="count" id="currentPathCount">0</span></div>
 <div>Всего тяг: <span class="count" id="totalPathsCount">0</span></div>
 </div>
 <div class="constructor-controls">
-<button class="btn btn-secondary btn-sm" onclick="undoPoint()">↶ Отмена точки</button>
-<button class="btn btn-success btn-sm" onclick="finishPath()">✓ Завершить тягу (замкнуть)</button>
+<button class="btn btn-secondary btn-sm" onclick="undoPoint()">↶ Отмена</button>
+<button class="btn btn-success btn-sm" onclick="finishPath()">✓ Завершить</button>
 <button class="btn btn-danger btn-sm" onclick="clearCurrentPath()">✕ Сброс</button>
 </div>
-<div class="loop-hint" id="loopHint" style="display:none">🔵 Тяга будет замкнута: последняя точка → первая</div>
+<div class="loop-hint" id="loopHint" style="display:none">🔵 Замкнётся: последний → первый</div>
 <div class="scheme-list" id="schemeList"></div>
+</div>
+
+<div class="section-title">Активные часы замены</div>
+<div class="timeline-wrap">
+<div class="timeline-label">
+<span>00:00 — 24:00 (получасовая разбивка)</span>
+<span id="activeHoursCount">0 ч</span>
+</div>
+<div class="timeline-grid" id="timelineGrid"></div>
+<div class="timeline-hours"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+<div class="timeline-legend">
+<span><span class="dot" style="background:var(--primary)"></span>Активно</span>
+<span><span class="dot" style="background:var(--bg);border:1px solid var(--border)"></span>Сон/пауза</span>
+</div>
 </div>
 </div>
 </div>
 
-<div class="tab-content" id="tab-cheat">
-<div class="cheat-tabs">
-<button class="cheat-tab active" data-cheat="active" onclick="switchCheatTab('active')">Активные</button>
-<button class="cheat-tab" data-cheat="archive" onclick="switchCheatTab('archive')">Архив</button>
+<div class="tab-content" id="tab-stock">
+<div class="section-title">Склад</div>
+<div id="stockList"></div>
+<button class="btn btn-primary btn-block" onclick="openPurchaseModal()">🛒 Добавить покупку пачки</button>
+<button class="btn btn-secondary btn-block" onclick="switchTab('settings')">⚙ Управлять видами</button>
 </div>
+
+<div class="tab-content" id="tab-cheat">
+<div class="section-title">Схемы установки</div>
 <div id="cheatContent"></div>
 </div>
 
 <div class="tab-content" id="tab-settings">
 <div class="card">
 <div class="form-group">
-<label class="form-label">📅 Дата начала лечения <span class="autosave-indicator" id="datesSaved">✓</span></label>
+<label class="form-label">📅 Дата начала лечения</label>
 <input type="date" class="form-input" id="startDate" oninput="autoSaveDates()">
 </div>
 <div class="form-group">
-<label class="form-label">🏁 Конечный срок лечения</label>
+<label class="form-label">🏁 Конечный срок</label>
 <input type="date" class="form-input" id="endDate" oninput="autoSaveDates()">
+</div>
+<div class="form-row">
+<div>
+<label class="form-label">🌙 Начало сна</label>
+<input type="time" class="form-input" id="sleepStart" oninput="autoSaveSleep()">
+</div>
+<div>
+<label class="form-label">☀️ Конец сна</label>
+<input type="time" class="form-input" id="sleepEnd" oninput="autoSaveSleep()">
+</div>
 </div>
 </div>
 
-<div class="section-title">Группы тяг</div>
+<div class="section-title">Группы</div>
 <div id="groupsSettings"></div>
 <button class="btn btn-primary btn-block" onclick="addGroup()">＋ Создать группу</button>
 
-<div class="section-title">Виды тяг (склад)</div>
+<div class="section-title">Виды тяг</div>
 <div id="bandsSettings"></div>
-<button class="btn btn-primary btn-block" onclick="addBand()">＋ Добавить вид тяг</button>
+<button class="btn btn-primary btn-block" onclick="addBand()">＋ Добавить вид</button>
 
-<div class="section-title">Приложение</div>
+<div class="section-title">Данные</div>
 <div class="card">
-<button class="btn btn-secondary btn-block" style="margin-bottom:8px" onclick="exportData()">📤 Экспорт данных</button>
-<button class="btn btn-secondary btn-block" style="margin-bottom:8px" onclick="document.getElementById('importFile').click()">📥 Импорт данных</button>
+<button class="btn btn-secondary btn-block" style="margin-bottom:8px" onclick="exportData()">📤 Экспорт</button>
+<button class="btn btn-secondary btn-block" style="margin-bottom:8px" onclick="document.getElementById('importFile').click()">📥 Импорт</button>
 <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
-<button class="btn btn-danger btn-block" onclick="resetAll()">🗑 Сбросить всё</button>
+<button class="btn btn-danger btn-block" onclick="resetAll()">🗑 Сброс</button>
 </div>
 </div>
 </main>
@@ -307,17 +294,13 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
 Главная
 </button>
-<button class="tab-btn" data-tab="calendar" onclick="switchTab('calendar')">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-Календарь
+<button class="tab-btn" data-tab="constructor" onclick="switchTab('constructor')">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+Конструктор
 </button>
 <button class="tab-btn" data-tab="stock" onclick="switchTab('stock')">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
 Склад
-</button>
-<button class="tab-btn" data-tab="constructor" onclick="switchTab('constructor')">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-Конструктор
 </button>
 <button class="tab-btn" data-tab="cheat" onclick="switchTab('cheat')">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
@@ -330,6 +313,7 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 </nav>
 </div>
 
+<!-- Модалки -->
 <div class="modal-overlay" id="timeModal">
 <div class="modal">
 <div class="modal-handle"></div>
@@ -354,7 +338,7 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <div class="modal-handle"></div>
 <div class="modal-title">Редактировать группу</div>
 <div class="form-group">
-<label class="form-label">Название группы</label>
+<label class="form-label">Название</label>
 <input type="text" class="form-input" id="groupNameInput">
 </div>
 <div class="form-group">
@@ -368,6 +352,69 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 </div>
 </div>
 
+<div class="modal-overlay" id="purchaseModal">
+<div class="modal">
+<div class="modal-handle"></div>
+<div class="modal-title">🛒 Добавить покупку пачки</div>
+<div class="form-group">
+<label class="form-label">Вид тяг</label>
+<select class="form-select" id="purchaseBand"></select>
+</div>
+<div class="form-row">
+<div>
+<label class="form-label">Кол-во пачек</label>
+<input type="number" class="form-input" id="purchasePacks" min="1" value="1">
+</div>
+<div>
+<label class="form-label">Штук в пачке</label>
+<input type="number" class="form-input" id="purchasePackSize" min="1" value="100">
+</div>
+</div>
+<div class="form-group">
+<label class="form-label">Цена за пачку (₽)</label>
+<input type="number" class="form-input" id="purchasePrice" min="0" value="0">
+</div>
+<div class="form-group">
+<label class="form-label">Дата покупки</label>
+<input type="date" class="form-input" id="purchaseDate">
+</div>
+<div style="display:flex;gap:8px;margin-top:16px">
+<button class="btn btn-secondary" onclick="closePurchaseModal()">Отмена</button>
+<button class="btn btn-success" onclick="addPurchase()">Добавить</button>
+</div>
+<div class="section-title" style="margin-top:16px">История покупок</div>
+<div id="purchaseHistory"></div>
+</div>
+</div>
+
+<div class="modal-overlay" id="brokenModal">
+<div class="modal">
+<div class="modal-handle"></div>
+<div class="modal-title">⚠️ Порвалась тяга</div>
+<div id="brokenGroupInfo" style="font-size:13px;color:var(--muted);margin-bottom:14px"></div>
+<div class="form-group">
+<label class="form-label">Сколько тяг порвалось?</label>
+<input type="number" class="form-input" id="brokenCount" min="1" value="1">
+</div>
+<div style="font-size:12px;color:var(--muted);margin-bottom:14px">
+Таймер не сбрасывается. Остаток уменьшится.
+</div>
+<div style="display:flex;gap:8px">
+<button class="btn btn-secondary" onclick="closeBrokenModal()">Отмена</button>
+<button class="btn btn-warning" onclick="confirmBroken()">Списать</button>
+</div>
+</div>
+</div>
+
+<div class="modal-overlay" id="bellModal">
+<div class="modal">
+<div class="modal-handle"></div>
+<div class="modal-title">🔔 Уведомления</div>
+<div class="bell-modal-list" id="bellList"></div>
+<button class="btn btn-secondary btn-block" onclick="closeBellModal()">Закрыть</button>
+</div>
+</div>
+
 <div class="alarm-overlay" id="alarmOverlay">
 <div class="alarm-icon">🔔</div>
 <div class="alarm-title" id="alarmTitle">Пора менять тяги!</div>
@@ -378,60 +425,96 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY='braces_bands_v6';
+const STORAGE_KEY='braces_bands_v7';
 const COLORS=['#f472b6','#a855f7','#0ea5e9','#10b981','#f59e0b','#ef4444','#6366f1','#14b8a6','#ffffff'];
 const DELIVERY_LAG_DAYS=3;
 const LOW_STOCK_THRESHOLD=200;
 
-// FDI нумерация: 32 зуба
-// 1-й квадрант (верхний правый): 18,17,16,15,14,13,12,11 (справа налево)
-// 2-й квадрант (верхний левый): 21,22,23,24,25,26,27,28 (слева направо)
-// 3-й квадрант (нижний левый): 38,37,36,35,34,33,32,31 (справа налево)
-// 4-й квадрант (нижний правый): 41,42,43,44,45,46,47,48 (слева направо)
-const TEETH=[];
-const TEETH_MAP={};
-(function buildTeeth(){
+// FDI нумерация
+const TEETH_FDI=[];
+const TEETH_FDI_MAP={};
+(function(){
   const xStart=35,xEnd=565;
   const xStep=(xEnd-xStart)/15;
   const upperY=100,lowerY=240;
-  
-  // Верхний ряд: 18→11, 21→28 (слева направо)
   const upperTeeth=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28];
-  // Нижний ряд: 38→31, 41→48 (слева направо)
   const lowerTeeth=[38,37,36,35,34,33,32,31,41,42,43,44,45,46,47,48];
-  
   upperTeeth.forEach((num,i)=>{
-    const id=''+num;
-    const tooth={id,x:xStart+i*xStep,y:upperY,jaw:'upper',number:num};
-    TEETH.push(tooth);
-    TEETH_MAP[id]=tooth;
+    const id='f'+num;
+    const tooth={id,x:xStart+i*xStep,y:upperY,jaw:'upper',number:num,system:'fdi'};
+    TEETH_FDI.push(tooth);
+    TEETH_FDI_MAP[id]=tooth;
   });
   lowerTeeth.forEach((num,i)=>{
-    const id=''+num;
-    const tooth={id,x:xStart+i*xStep,y:lowerY,jaw:'lower',number:num};
-    TEETH.push(tooth);
-    TEETH_MAP[id]=tooth;
+    const id='f'+num;
+    const tooth={id,x:xStart+i*xStep,y:lowerY,jaw:'lower',number:num,system:'fdi'};
+    TEETH_FDI.push(tooth);
+    TEETH_FDI_MAP[id]=tooth;
+  });
+})();
+
+// Тублер нумерация: верх 1-16 слева направо (1=правый 8-й, 8=правый центральный, 9=левый центральный, 16=левый 8-й)
+// Низ 17-32 слева направо (17=левый 8-й, 24=левый центральный, 25=правый центральный, 32=правый 8-й)
+const TEETH_T=[];
+const TEETH_T_MAP={};
+(function(){
+  const xStart=35,xEnd=565;
+  const xStep=(xEnd-xStart)/15;
+  const upperY=100,lowerY=240;
+  // Верх: от правого края к левому: 1..16
+  for(let i=0;i<16;i++){
+    const num=i+1;
+    const id='t'+num;
+    const tooth={id,x:xStart+i*xStep,y:upperY,jaw:'upper',number:num,system:'tubler'};
+    TEETH_T.push(tooth);
+    TEETH_T_MAP[id]=tooth;
+  }
+  // Низ: от левого края к правому: 17..32
+  for(let i=0;i<16;i++){
+    const num=17+i;
+    const id='t'+num;
+    const tooth={id,x:xStart+i*xStep,y:lowerY,jaw:'lower',number:num,system:'tubler'};
+    TEETH_T.push(tooth);
+    TEETH_T_MAP[id]=tooth;
+  }
+})();
+
+// Маппинг FDI ↔ Тублер
+const FDI_TO_T={};
+const T_TO_FDI={};
+(function(){
+  const fdiUpper=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28];
+  const fdiLower=[38,37,36,35,34,33,32,31,41,42,43,44,45,46,47,48];
+  fdiUpper.forEach((f,i)=>{
+    FDI_TO_T['f'+f]='t'+(i+1);
+    T_TO_FDI['t'+(i+1)]='f'+f;
+  });
+  fdiLower.forEach((f,i)=>{
+    FDI_TO_T['f'+f]='t'+(17+i);
+    T_TO_FDI['t'+(17+i)]='f'+f;
   });
 })();
 
 let state={
-  settings:{startDate:'',endDate:'',bands:[],groups:[]},
+  settings:{startDate:'',endDate:'',bands:[],groups:[],sleepStart:'23:00',sleepEnd:'07:00',activeSlots:null},
   timers:{},
   history:[],
   dismissedAlarms:{},
-  archive:[]
+  archive:[],
+  purchases:[]
 };
 
 let currentEditGroupId=null;
 let currentPath=[];
 let constructorSymmetric=false;
 let constructorBandId='';
-let calendarDate=new Date();
+let currentNotation='fdi';
+let currentCheatTab='active';
 let audioCtx=null;
 let alarmInterval=null;
 let activeAlarmGroupId=null;
-let currentCheatTab='active';
 let saveDebounce=null;
+let brokenGroupId=null;
 
 function loadState(){
   try{
@@ -444,6 +527,10 @@ function loadState(){
       if(!state.history)state.history=[];
       if(!state.dismissedAlarms)state.dismissedAlarms={};
       if(!state.archive)state.archive=[];
+      if(!state.purchases)state.purchases=[];
+      if(!state.settings.sleepStart)state.settings.sleepStart='23:00';
+      if(!state.settings.sleepEnd)state.settings.sleepEnd='07:00';
+      if(!state.settings.activeSlots)state.settings.activeSlots=new Array(48).fill(1);
       migrateData();
     }else{
       const today=new Date();
@@ -452,18 +539,20 @@ function loadState(){
       state.settings={
         startDate:formatDateISO(start),
         endDate:formatDateISO(end),
+        sleepStart:'23:00',sleepEnd:'07:00',
+        activeSlots:new Array(48).fill(1),
         bands:[
           {id:'b1',name:'Розовые',color:'#f472b6',packSize:100,packCost:450,totalPacks:2,remaining:180},
           {id:'b2',name:'Фиолетовые',color:'#a855f7',packSize:100,packCost:520,totalPacks:3,remaining:250}
         ],
         groups:[
           {id:'g1',name:'Класс II',periodHours:12,schemes:[
-            {id:'s1',name:'Класс II Л',bandId:'b1',points:['13','14','35','34']},
-            {id:'s2',name:'Класс II П',bandId:'b1',points:['24','23','44','45']}
+            {id:'s1',name:'Класс II Л',bandId:'b1',points:['f13','f14','f35','f34']},
+            {id:'s2',name:'Класс II П',bandId:'b1',points:['f24','f23','f44','f45']}
           ]},
           {id:'g2',name:'Вертикальные',periodHours:24,schemes:[
-            {id:'s3',name:'Вертикаль Л',bandId:'b2',points:['14','35']},
-            {id:'s4',name:'Вертикаль П',bandId:'b2',points:['23','44']}
+            {id:'s3',name:'Вертикаль Л',bandId:'b2',points:['f14','f35']},
+            {id:'s4',name:'Вертикаль П',bandId:'b2',points:['f23','f44']}
           ]}
         ]
       };
@@ -488,12 +577,12 @@ function migrateData(){
 
 function saveState(){
   try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
-  catch(e){showToast('Ошибка сохранения')}
+  catch(e){}
 }
 
 function debouncedSave(){
   clearTimeout(saveDebounce);
-  saveDebounce=setTimeout(saveState,200);
+  saveDebounce=setTimeout(saveState,300);
 }
 
 function formatDateISO(d){return d.toISOString().split('T')[0]}
@@ -518,17 +607,27 @@ function getBandName(bandId){
   return band?.name||'—';
 }
 
-function getMirrorTooth(toothId){
-  const tooth=TEETH_MAP[toothId];
+function getMirrorToothFDI(toothId){
+  const tooth=TEETH_FDI_MAP[toothId];
   if(!tooth)return null;
   const quadrant=Math.floor(tooth.number/10);
   const toothNum=tooth.number%10;
-  let mirrorQuadrant;
-  if(quadrant===1)mirrorQuadrant=2;
-  else if(quadrant===2)mirrorQuadrant=1;
-  else if(quadrant===3)mirrorQuadrant=4;
-  else if(quadrant===4)mirrorQuadrant=3;
-  return ''+(mirrorQuadrant*10+toothNum);
+  let mq;
+  if(quadrant===1)mq=2;else if(quadrant===2)mq=1;
+  else if(quadrant===3)mq=4;else if(quadrant===4)mq=3;
+  return 'f'+(mq*10+toothNum);
+}
+
+function getMirrorToothT(toothId){
+  const tooth=TEETH_T_MAP[toothId];
+  if(!tooth)return null;
+  // Верх: 1↔16, 2↔15, ... 8↔9
+  // Низ: 17↔32, 18↔31, ... 24↔25
+  if(tooth.jaw==='upper'){
+    return 't'+(17-tooth.number);
+  }else{
+    return 't'+(49-tooth.number);
+  }
 }
 
 function switchTab(tab){
@@ -537,12 +636,34 @@ function switchTab(tab){
   document.getElementById('tab-'+tab).classList.add('active');
   document.querySelector(`.tab-btn[data-tab="${tab}"]`).classList.add('active');
   if(tab==='home')renderHome();
-  if(tab==='calendar')renderCalendar();
-  if(tab==='stock')renderStock();
   if(tab==='constructor')renderConstructorPage();
+  if(tab==='stock')renderStock();
   if(tab==='cheat')renderCheat();
   if(tab==='settings')renderSettings();
   document.querySelector('main').scrollTop=0;
+}
+
+function getActiveHours(){
+  const slots=state.settings.activeSlots||new Array(48).fill(1);
+  return slots.filter(s=>s===1).length*0.5;
+}
+
+function isSlotActive(slotIndex){
+  const slots=state.settings.activeSlots||new Array(48).fill(1);
+  return slots[slotIndex]===1;
+}
+
+// Расчёт следующего времени замены с учётом активных слотов
+function calcNextChangeTime(periodHours,fromTime){
+  const activeHours=getActiveHours();
+  if(activeHours<=0)return new Date(fromTime.getTime()+periodHours*3600000);
+  
+  // Если период <= активных часов в сутках — используем простой расчёт
+  // Иначе масштабируем
+  const hoursPerDay=24;
+  const ratio=hoursPerDay/activeHours;
+  const realPeriod=periodHours*ratio;
+  return new Date(fromTime.getTime()+realPeriod*3600000);
 }
 
 function renderHome(){
@@ -565,11 +686,11 @@ function renderHome(){
     }
   }else{endDisplay.textContent='Укажите срок в настройках';progressFill.style.width='0%'}
 
-  renderWarnings();
+  updateBellBadge();
 
   const list=document.getElementById('groupsList');
   if(state.settings.groups.length===0){
-    list.innerHTML=`<div class="empty-state"><div class="empty-state-icon">🎯</div><div>Создайте группы в настройках</div></div>`;
+    list.innerHTML=`<div class="empty-state"><div class="empty-state-icon">🎯</div><div>Создайте группу в настройках</div></div>`;
     return;
   }
 
@@ -610,35 +731,31 @@ function renderHome(){
     }
 
     const progressClass=progressPct>80?'urgent':'';
+    const cardClass=isAlarming?'alarming':(statusClass==='urgent'?'urgent':'');
+
+    // Собираем остатки по видам
+    const usage=getGroupBandUsage(group);
+    const stockInfo=Object.entries(usage).map(([bid,q])=>{
+      const band=state.settings.bands.find(b=>b.id===bid);
+      return band?`${band.name}: ${band.remaining} шт`:'';
+    }).filter(Boolean).join(' · ');
 
     return`
-      <div class="group-card ${isAlarming?'alarming':''}">
+      <div class="group-card ${cardClass}">
         <div class="group-header">
           <div class="group-icon">🔗</div>
           <div class="group-name">${escapeHtml(group.name)}</div>
           <button class="group-edit" onclick="openGroupModal('${group.id}')">⚙</button>
         </div>
-        <div class="group-schemes">
-          ${(group.schemes||[]).map(s=>{
-            const color=getBandColor(s.bandId);
-            const isWhite=color==='#ffffff';
-            return`
-              <div class="scheme-chip">
-                <div class="dot" style="background:${color};${isWhite?'border:1px solid #cbd5e1;box-shadow:none':''}"></div>
-                <div class="name">${escapeHtml(s.name||'Схема')}</div>
-                <div class="qty">${s.points.length} т. · ${escapeHtml(getBandName(s.bandId))}</div>
-              </div>
-            `;
-          }).join('')}
+        <div class="group-info">
+          <div class="group-info-chip">⏱ ${group.periodHours}ч</div>
+          <div class="group-info-chip">🔢 ${qty} тяг</div>
+          <div class="group-info-chip">📦 ${stockInfo||'нет'}</div>
         </div>
         <div class="timer-display">
           <div>
             <div class="timer-label">До замены</div>
             ${timerHtml}
-          </div>
-          <div style="text-align:right">
-            <div class="timer-label">Период / тяг</div>
-            <div style="font-size:13px;color:var(--muted);font-weight:600">${group.periodHours}ч · ${qty} шт</div>
           </div>
         </div>
         <div class="timer-progress">
@@ -646,16 +763,35 @@ function renderHome(){
         </div>
         <div class="group-actions">
           <button class="btn btn-secondary btn-sm" onclick="openTimeModal('${group.id}')">⏱</button>
-          <button class="btn btn-success" onclick="markGroupReplaced('${group.id}')">✓ Заменено (${qty} шт)</button>
+          <button class="btn btn-warning btn-sm" onclick="openBrokenModal('${group.id}')">⚠ Порвалась</button>
+          <button class="btn btn-success" onclick="markGroupReplaced('${group.id}')">✓ Заменено</button>
         </div>
       </div>
     `;
   }).join('');
 }
 
-function renderWarnings(){
-  const container=document.getElementById('warningsContainer');
-  const warnings=[];
+function updateBellBadge(){
+  const badge=document.getElementById('bellBadge');
+  const alerts=getAlerts();
+  badge.textContent=alerts.length>0?alerts.length:'';
+}
+
+function getAlerts(){
+  const alerts=[];
+  // Просроченные таймеры
+  state.settings.groups.forEach(group=>{
+    const timer=state.timers[group.id];
+    if(timer&&timer.nextChangeTime){
+      const remaining=new Date(timer.nextChangeTime).getTime()-Date.now();
+      if(remaining<=0){
+        alerts.push({type:'alarm',group,icon:'🔔',title:'Пора менять тяги!',text:group.name+' — время вышло',time:new Date(timer.nextChangeTime)});
+      }else if(remaining<3600000){
+        alerts.push({type:'soon',group,icon:'⏰',title:'Скоро замена',text:group.name+' — менее часа',time:new Date(timer.nextChangeTime)});
+      }
+    }
+  });
+  // Низкий остаток
   state.settings.bands.forEach(band=>{
     let totalPerDay=0;
     state.settings.groups.forEach(group=>{
@@ -666,49 +802,108 @@ function renderWarnings(){
     if(totalPerDay===0)return;
     const daysLeft=Math.floor(band.remaining/totalPerDay);
     const thresholdDays=DELIVERY_LAG_DAYS+1;
-    if(band.remaining<LOW_STOCK_THRESHOLD||daysLeft<thresholdDays){
-      warnings.push({band,daysLeft,totalPerDay,thresholdDays,urgent:daysLeft<thresholdDays});
+    if(band.remaining<LOW_STOCK_THRESHOLD){
+      alerts.push({type:'stock',icon:'📦',title:'Мало тяг: '+band.name,text:`Осталось ${band.remaining} шт, хватит на ${daysLeft} дн.`,time:new Date()});
+    }
+    if(daysLeft<thresholdDays){
+      alerts.push({type:'order',icon:'🚨',title:'Срочно заказать: '+band.name,text:`Хватит на ${daysLeft} дн. Доставка ${DELIVERY_LAG_DAYS} дн.`,time:new Date()});
     }
   });
-  if(warnings.length===0){container.innerHTML='';return}
-  container.innerHTML=warnings.map(w=>`
-    <div class="warning-banner">
-      <div class="icon">⚠️</div>
-      <div class="text">
-        <strong style="color:${w.band.color==='#ffffff'?'#64748b':w.band.color}">${escapeHtml(w.band.name)}</strong>
-        Остаток: <b>${w.band.remaining} шт</b> хватит на <b>${w.daysLeft} ${pluralize(w.daysLeft,'день','дня','дней')}</b><br>
-        Расход: ${w.totalPerDay.toFixed(1)} шт/день. Доставка ${DELIVERY_LAG_DAYS} дня.
-        ${w.urgent?`<br><b style="color:var(--danger)">Критично! Закажите сейчас.</b>`:''}
-      </div>
-    </div>
-  `).join('');
+  return alerts;
 }
+
+function openBellModal(){
+  const alerts=getAlerts();
+  const list=document.getElementById('bellList');
+  if(alerts.length===0){
+    list.innerHTML='<div class="empty-state"><div class="empty-state-icon">✓</div><div>Всё хорошо! Нет уведомлений.</div></div>';
+  }else{
+    list.innerHTML=alerts.map(a=>`
+      <div class="bell-item">
+        <div class="icon">${a.icon}</div>
+        <div class="text">
+          <strong>${escapeHtml(a.title)}</strong>
+          ${escapeHtml(a.text)}
+          <div class="time">${a.time.toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+  document.getElementById('bellModal').classList.add('show');
+}
+function closeBellModal(){document.getElementById('bellModal').classList.remove('show')}
 
 function markGroupReplaced(groupId){
   const group=state.settings.groups.find(g=>g.id===groupId);
   if(!group)return;
   const usage=getGroupBandUsage(group);
   const totalQty=Object.values(usage).reduce((a,b)=>a+b,0);
-  if(totalQty===0){showToast('⚠ Сначала настройте схемы в конструкторе');return}
+  if(totalQty===0){showToast('⚠ Сначала настройте схемы');return}
   
   for(const [bandId,qty] of Object.entries(usage)){
     const band=state.settings.bands.find(b=>b.id===bandId);
-    if(!band){showToast('⚠ Не указан вид тяг для некоторых схем');return}
-    if(band.remaining<qty){showToast(`⚠ ${band.name}: недостаточно (нужно ${qty}, есть ${band.remaining})`);return}
+    if(!band){showToast('⚠ Не указан вид тяг');return}
+    if(band.remaining<qty){showToast(`⚠ ${band.name}: нужно ${qty}, есть ${band.remaining}`);return}
   }
   
   const now=new Date();
-  const next=new Date(now.getTime()+group.periodHours*3600000);
+  const next=calcNextChangeTime(group.periodHours,now);
   state.timers[groupId]={startTime:now.toISOString(),nextChangeTime:next.toISOString()};
   
   for(const [bandId,qty] of Object.entries(usage)){
     state.settings.bands.find(b=>b.id===bandId).remaining-=qty;
   }
   
-  state.history.push({groupId,timestamp:now.toISOString(),quantity:totalQty,usage});
+  state.history.push({groupId,timestamp:now.toISOString(),quantity:totalQty,usage,type:'replace'});
   saveState();
   renderHome();
   showToast(`✓ Заменено ${totalQty} шт`);
+}
+
+function openBrokenModal(groupId){
+  brokenGroupId=groupId;
+  const group=state.settings.groups.find(g=>g.id===groupId);
+  document.getElementById('brokenGroupInfo').textContent=group.name+' — '+getGroupQuantity(group)+' тяг в группе';
+  document.getElementById('brokenCount').value=1;
+  document.getElementById('brokenModal').classList.add('show');
+}
+function closeBrokenModal(){document.getElementById('brokenModal').classList.remove('show');brokenGroupId=null}
+
+function confirmBroken(){
+  if(!brokenGroupId)return;
+  const group=state.settings.groups.find(g=>g.id===brokenGroupId);
+  const count=parseInt(document.getElementById('brokenCount').value)||1;
+  const usage=getGroupBandUsage(group);
+  const totalQty=Object.values(usage).reduce((a,b)=>a+b,0);
+  if(totalQty===0){showToast('⚠ Нет схем');return}
+  
+  // Распределяем порванные по видам пропорционально
+  const brokenPerBand={};
+  let distributed=0;
+  const bandIds=Object.keys(usage);
+  bandIds.forEach((bid,i)=>{
+    if(i===bandIds.length-1){
+      brokenPerBand[bid]=count-distributed;
+    }else{
+      const share=Math.round(count*(usage[bid]/totalQty));
+      brokenPerBand[bid]=share;
+      distributed+=share;
+    }
+  });
+  
+  for(const [bid,qty] of Object.entries(brokenPerBand)){
+    if(qty<=0)continue;
+    const band=state.settings.bands.find(b=>b.id===bid);
+    if(!band)continue;
+    if(band.remaining<qty){showToast(`⚠ ${band.name}: недостаточно`);return}
+    band.remaining-=qty;
+  }
+  
+  state.history.push({groupId:brokenGroupId,timestamp:new Date().toISOString(),quantity:count,usage:brokenPerBand,type:'broken'});
+  saveState();
+  closeBrokenModal();
+  renderHome();
+  showToast(`⚠ Списано ${count} шт (порвались)`);
 }
 
 function triggerAlarm(group){
@@ -741,7 +936,7 @@ function startAlarmSound(){
     };
     playBeep();
     alarmInterval=setInterval(playBeep,1500);
-  }catch(e){console.log('Audio error:',e)}
+  }catch(e){}
 }
 
 function stopAlarmSound(){
@@ -762,7 +957,7 @@ function dismissAlarm(){
 function openTimeModal(groupId){
   currentEditGroupId=groupId;
   const group=state.settings.groups.find(g=>g.id===groupId);
-  document.getElementById('timeModalTitle').textContent=`Время для: ${group.name}`;
+  document.getElementById('timeModalTitle').textContent=`Время: ${group.name}`;
   const timer=state.timers[groupId];
   if(timer&&timer.nextChangeTime){
     const dt=new Date(timer.nextChangeTime);
@@ -791,203 +986,13 @@ function applyManualTime(){
   saveState();closeTimeModal();renderHome();showToast('⏱ Время установлено');
 }
 
-function changeMonth(delta){
-  calendarDate.setMonth(calendarDate.getMonth()+delta);
-  renderCalendar();
-}
-
-function renderCalendar(){
-  const year=calendarDate.getFullYear();
-  const month=calendarDate.getMonth();
-  const monthNames=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-  document.getElementById('calendarTitle').textContent=`${monthNames[month]} ${year}`;
-  const firstDay=new Date(year,month,1);
-  const lastDay=new Date(year,month+1,0);
-  const startWeekday=(firstDay.getDay()+6)%7;
-  const daysInMonth=lastDay.getDate();
-  const today=new Date();today.setHours(0,0,0,0);
-
-  const bandPerDay={};
-  state.settings.groups.forEach(group=>{
-    const usage=getGroupBandUsage(group);
-    const changesPerDay=24/group.periodHours;
-    for(const [bandId,qty] of Object.entries(usage)){
-      bandPerDay[bandId]=(bandPerDay[bandId]||0)+qty*changesPerDay;
-    }
-  });
-
-  let currentStocks={};
-  state.settings.bands.forEach(b=>{currentStocks[b.id]=b.remaining});
-  const monthStart=new Date(year,month,1);
-  state.history.forEach(h=>{
-    const d=new Date(h.timestamp);
-    if(d<monthStart&&h.usage){
-      for(const [bandId,qty] of Object.entries(h.usage)){
-        if(currentStocks[bandId]!==undefined)currentStocks[bandId]+=qty;
-      }
-    }
-  });
-
-  const grid=document.getElementById('calendarGrid');
-  const weekdays=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];
-  let html=weekdays.map(w=>`<div class="calendar-weekday">${w}</div>`).join('');
-  for(let i=0;i<startWeekday;i++)html+='<div class="calendar-cell empty"></div>';
-
-  for(let day=1;day<=daysInMonth;day++){
-    const date=new Date(year,month,day);
-    const isToday=date.getTime()===today.getTime();
-    const isPast=date<today;
-    let totalNeeded=0;
-    Object.values(bandPerDay).forEach(v=>totalNeeded+=v);
-    totalNeeded=Math.round(totalNeeded*10)/10;
-    const dayStocks={};
-    let anyLow=false;
-    for(const bandId of Object.keys(bandPerDay)){
-      const startOfDay=currentStocks[bandId];
-      const endOfDay=startOfDay-bandPerDay[bandId];
-      dayStocks[bandId]=endOfDay;
-      if(endOfDay<LOW_STOCK_THRESHOLD)anyLow=true;
-    }
-    for(const bandId of Object.keys(bandPerDay)){
-      currentStocks[bandId]=dayStocks[bandId];
-    }
-    const stockStr=Object.values(dayStocks).map(v=>Math.max(0,Math.round(v))).join('/');
-    const classes=['calendar-cell'];
-    if(isToday)classes.push('today');
-    if(isPast)classes.push('past');
-    if(anyLow)classes.push('low-stock');
-    html+=`
-      <div class="${classes.join(' ')}">
-        <div class="day-num">${day}</div>
-        ${totalNeeded>0?`<div class="day-count">-${totalNeeded}</div>`:''}
-        <div class="day-stock">${stockStr}</div>
-      </div>
-    `;
-  }
-  grid.innerHTML=html;
-  renderForecast();
-}
-
-function renderForecast(){
-  const container=document.getElementById('forecastContainer');
-  if(state.settings.bands.length===0){container.innerHTML='';return}
-  const forecasts=state.settings.bands.map(band=>{
-    let totalPerDay=0;
-    state.settings.groups.forEach(group=>{
-      const usage=getGroupBandUsage(group);
-      const qty=usage[band.id]||0;
-      if(qty>0)totalPerDay+=qty*(24/group.periodHours);
-    });
-    const daysLeft=totalPerDay>0?Math.floor(band.remaining/totalPerDay):Infinity;
-    const thresholdDays=DELIVERY_LAG_DAYS+7;
-    const orderUrgently=daysLeft<thresholdDays;
-    const orderDays=Math.max(0,daysLeft-DELIVERY_LAG_DAYS);
-    return{band,totalPerDay,daysLeft,orderUrgently,orderDays};
-  });
-  container.innerHTML=forecasts.map(f=>{
-    let cls='ok';let icon='✓';let statusText='Запас достаточный';
-    if(f.orderUrgently){cls='danger';icon='🚨';statusText='СРОЧНО закажите!'}
-    else if(f.band.remaining<LOW_STOCK_THRESHOLD){cls='';icon='⚠️';statusText='Закажите в ближайшие '+f.orderDays+' дн.'}
-    const daysStr=f.daysLeft===Infinity?'∞':f.daysLeft;
-    const isWhite=f.band.color==='#ffffff';
-    return`
-      <div class="forecast-card ${cls}">
-        <div class="forecast-row">
-          <span style="display:flex;align-items:center;gap:6px">
-            <span style="width:10px;height:10px;border-radius:50%;background:${f.band.color};${isWhite?'border:1px solid #cbd5e1':''}"></span>
-            <b>${escapeHtml(f.band.name)}</b>
-          </span>
-          <span>${icon}</span>
-        </div>
-        <div class="forecast-row"><span>Остаток</span><span class="val">${f.band.remaining} шт</span></div>
-        <div class="forecast-row"><span>Расход</span><span class="val">${f.totalPerDay.toFixed(1)} шт/день</span></div>
-        <div class="forecast-row"><span>Хватит на</span><span class="val">${daysStr} ${f.daysLeft!==Infinity?pluralize(f.daysLeft,'день','дня','дней'):''}</span></div>
-        <div class="forecast-row"><span>Заказать до</span><span class="val">${f.orderUrgently?'СЕГОДНЯ':'через '+f.orderDays+' дн.'}</span></div>
-        <div style="font-size:11px;color:#78350f;margin-top:6px;line-height:1.3">${statusText} (лаг доставки ${DELIVERY_LAG_DAYS} дн.)</div>
-      </div>
-    `;
-  }).join('');
-}
-
-function renderStock(){
-  const list=document.getElementById('stockList');
-  if(state.settings.bands.length===0){
-    list.innerHTML='<div class="empty-state"><div class="empty-state-icon">📦</div><div>Добавьте виды тяг в настройках</div></div>';
-    document.getElementById('stockForecast').innerHTML='';
-    return;
-  }
-  list.innerHTML=state.settings.bands.map(band=>{
-    let totalPerDay=0;
-    state.settings.groups.forEach(group=>{
-      const usage=getGroupBandUsage(group);
-      const qty=usage[band.id]||0;
-      if(qty>0)totalPerDay+=qty*(24/group.periodHours);
-    });
-    const daysLeft=totalPerDay>0?Math.floor(band.remaining/totalPerDay):Infinity;
-    const pct=band.totalPacks*band.packSize>0?Math.max(0,Math.min(100,(band.remaining/(band.totalPacks*band.packSize))*100)):0;
-    const low=band.remaining<LOW_STOCK_THRESHOLD;
-    const isWhite=band.color==='#ffffff';
-    return`
-      <div class="stock-card">
-        <div class="stock-header">
-          <div class="stock-dot" style="background:${band.color};${isWhite?'border:1px solid #cbd5e1;box-shadow:none':''}"></div>
-          <div class="stock-name">${escapeHtml(band.name)}</div>
-          <div class="stock-remaining ${low?'low':''}">${band.remaining} шт</div>
-        </div>
-        <div class="stock-stats">
-          <div class="stock-stat"><div class="val">${band.totalPacks*band.packSize}</div><div class="lbl">Всего</div></div>
-          <div class="stock-stat"><div class="val">${totalPerDay.toFixed(1)}</div><div class="lbl">Расход/день</div></div>
-          <div class="stock-stat"><div class="val">${daysLeft===Infinity?'∞':daysLeft}</div><div class="lbl">Дней хватит</div></div>
-        </div>
-        <div class="progress-bar" style="background:var(--border)">
-          <div class="progress-fill" style="width:${pct}%;background:${low?'var(--danger)':'var(--primary)'}"></div>
-        </div>
-        <div class="pack-info">
-          <div><div class="label">Пачка</div><div class="val">${band.packSize} шт</div></div>
-          <div><div class="label">Цена</div><div class="val">${band.packCost} ₽</div></div>
-          <div><div class="label">Пачек</div><div class="val">${band.totalPacks}</div></div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  const forecast=document.getElementById('stockForecast');
-  const forecasts=state.settings.bands.map(band=>{
-    let totalPerDay=0;
-    state.settings.groups.forEach(group=>{
-      const usage=getGroupBandUsage(group);
-      const qty=usage[band.id]||0;
-      if(qty>0)totalPerDay+=qty*(24/group.periodHours);
-    });
-    const daysLeft=totalPerDay>0?Math.floor(band.remaining/totalPerDay):Infinity;
-    const thresholdDays=DELIVERY_LAG_DAYS+7;
-    const orderUrgently=daysLeft<thresholdDays;
-    const orderDays=Math.max(0,daysLeft-DELIVERY_LAG_DAYS);
-    return{band,totalPerDay,daysLeft,orderUrgently,orderDays};
-  });
-  forecast.innerHTML=forecasts.map(f=>{
-    let cls='ok';let icon='✓';let statusText='Запас достаточный';
-    if(f.orderUrgently){cls='danger';icon='🚨';statusText='СРОЧНО закажите!'}
-    else if(f.band.remaining<LOW_STOCK_THRESHOLD){cls='';icon='⚠️';statusText='Закажите в ближайшие '+f.orderDays+' дн.'}
-    const daysStr=f.daysLeft===Infinity?'∞':f.daysLeft;
-    const isWhite=f.band.color==='#ffffff';
-    return`
-      <div class="forecast-card ${cls}">
-        <div class="forecast-row">
-          <span style="display:flex;align-items:center;gap:6px">
-            <span style="width:10px;height:10px;border-radius:50%;background:${f.band.color};${isWhite?'border:1px solid #cbd5e1':''}"></span>
-            <b>${escapeHtml(f.band.name)}</b>
-          </span>
-          <span>${icon}</span>
-        </div>
-        <div class="forecast-row"><span>Остаток</span><span class="val">${f.band.remaining} шт</span></div>
-        <div class="forecast-row"><span>Расход</span><span class="val">${f.totalPerDay.toFixed(1)} шт/день</span></div>
-        <div class="forecast-row"><span>Хватит на</span><span class="val">${daysStr} ${f.daysLeft!==Infinity?pluralize(f.daysLeft,'день','дня','дней'):''}</span></div>
-        <div class="forecast-row"><span>Заказать до</span><span class="val">${f.orderUrgently?'СЕГОДНЯ':'через '+f.orderDays+' дн.'}</span></div>
-        <div style="font-size:11px;color:#78350f;margin-top:6px;line-height:1.3">${statusText}</div>
-      </div>
-    `;
-  }).join('');
+// ============ КОНСТРУКТОР ============
+function setNotation(not){
+  currentNotation=not;
+  document.querySelectorAll('.notation-toggle button').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`.notation-toggle button[data-not="${not}"]`).classList.add('active');
+  renderConstructorSvg();
+  renderSchemeList();
 }
 
 function renderConstructorPage(){
@@ -1010,7 +1015,7 @@ function renderConstructorPage(){
   }
   
   if(state.settings.bands.length===0){
-    bandSelect.innerHTML='<option value="">Сначала добавьте вид тяг</option>';
+    bandSelect.innerHTML='<option value="">Сначала добавьте вид</option>';
   }else{
     bandSelect.innerHTML=state.settings.bands.map(b=>`<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
     if(!constructorBandId||!state.settings.bands.find(b=>b.id===constructorBandId)){
@@ -1023,6 +1028,7 @@ function renderConstructorPage(){
   renderSchemeList();
   updateConstructorInfo();
   updateBandIndicator();
+  renderTimeline();
 }
 
 function onGroupChange(){
@@ -1046,10 +1052,28 @@ function updateBandIndicator(){
   }
   const color=getBandColor(constructorBandId);
   const isWhite=color==='#ffffff';
-  indicator.innerHTML=`
-    <div class="band-indicator-dot" style="background:${color};${isWhite?'border:1px solid #cbd5e1':''}"></div>
-    <span>${escapeHtml(getBandName(constructorBandId))}</span>
-  `;
+  indicator.innerHTML=`<div class="band-indicator-dot" style="background:${color};${isWhite?'border:1px solid #cbd5e1':''}"></div><span>${escapeHtml(getBandName(constructorBandId))}</span>`;
+}
+
+function getTeethForNotation(){
+  return currentNotation==='fdi'?TEETH_FDI:TEETH_T;
+}
+
+function getTeethMapForNotation(){
+  return currentNotation==='fdi'?TEETH_FDI_MAP:TEETH_T_MAP;
+}
+
+function convertPointToNotation(pointId,targetNotation){
+  // pointId хранится в FDI формате (f...)
+  if(!pointId)return null;
+  if(targetNotation==='fdi')return pointId;
+  // Конвертируем в Тублер
+  return FDI_TO_T[pointId]||null;
+}
+
+function convertPointFromNotation(pointId,sourceNotation){
+  if(sourceNotation==='fdi')return pointId;
+  return T_TO_FDI[pointId]||null;
 }
 
 function renderConstructorSvg(){
@@ -1057,6 +1081,8 @@ function renderConstructorSvg(){
   const groupId=document.getElementById('constructorGroup').value;
   const group=state.settings.groups.find(g=>g.id===groupId);
   const W=600,H=340;
+  const teeth=getTeethForNotation();
+  const teethMap=getTeethMapForNotation();
   
   let html=`
     <defs>
@@ -1066,8 +1092,8 @@ function renderConstructorSvg(){
       </linearGradient>
     </defs>
     <rect width="${W}" height="${H}" fill="#f8fafc" rx="8"/>
-    <text x="${W/2}" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b" font-family="sans-serif">ВЕРХНЯЯ ЧЕЛЮСТЬ (FDI: 1-й и 2-й квадранты)</text>
-    <text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b" font-family="sans-serif">НИЖНЯЯ ЧЕЛЮСТЬ (FDI: 3-й и 4-й квадранты)</text>
+    <text x="${W/2}" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b" font-family="sans-serif">ВЕРХНЯЯ ЧЕЛЮСТЬ</text>
+    <text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b" font-family="sans-serif">НИЖНЯЯ ЧЕЛЮСТЬ</text>
     <text x="8" y="175" font-size="10" fill="#64748b" font-family="sans-serif">Правая</text>
     <text x="540" y="175" font-size="10" fill="#64748b" font-family="sans-serif">Левая</text>
   `;
@@ -1080,13 +1106,14 @@ function renderConstructorSvg(){
     return;
   }
 
-  const drawScheme=(points,color,opacity,dash)=>{
-    if(points.length<2)return;
+  // Рисуем схемы (хранятся в FDI, конвертируем для отображения)
+  const drawScheme=(fdiPoints,color,opacity,dash)=>{
+    if(fdiPoints.length<2)return;
     const isWhite=color==='#ffffff';
-    const closed=[...points,points[0]];
+    const closed=[...fdiPoints,fdiPoints[0]];
     for(let i=0;i<closed.length-1;i++){
-      const p1=TEETH_MAP[closed[i]];
-      const p2=TEETH_MAP[closed[i+1]];
+      const p1=TEETH_FDI_MAP[closed[i]];
+      const p2=TEETH_FDI_MAP[closed[i+1]];
       if(p1&&p2){
         html+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" opacity="${opacity}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;
         if(isWhite){
@@ -1100,27 +1127,33 @@ function renderConstructorSvg(){
     drawScheme(scheme.points,getBandColor(scheme.bandId),0.85,'');
   });
 
+  // Текущая цепочка (currentPath в FDI)
   const currentColor=getBandColor(constructorBandId);
   if(currentPath.length>0){
     drawScheme(currentPath,currentColor,0.9,'6,4');
   }
 
-  const usedPoints=new Set();
-  (group.schemes||[]).forEach(s=>s.points.forEach(p=>usedPoints.add(p)));
+  // Точки зубов
+  const usedFDI=new Set();
+  (group.schemes||[]).forEach(s=>s.points.forEach(p=>usedFDI.add(p)));
+  currentPath.forEach(p=>usedFDI.add(p));
 
-  TEETH.forEach(tooth=>{
-    const isInCurrentPath=currentPath.includes(tooth.id);
-    const isUsed=usedPoints.has(tooth.id);
+  teeth.forEach(tooth=>{
+    const fdiId=T_TO_FDI[tooth.id]||tooth.id;
+    const isInCurrentPath=currentPath.includes(fdiId);
+    const isUsed=usedFDI.has(fdiId);
     const fill=isInCurrentPath?'#f59e0b':isUsed?'#10b981':'#ffffff';
     const stroke=isInCurrentPath?'#b45309':isUsed?'#047857':'#64748b';
     const r=isInCurrentPath?11:9;
     html+=`<circle class="tooth-point" cx="${tooth.x}" cy="${tooth.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
     const yOff=tooth.jaw==='upper'?-18:24;
-    html+=`<text x="${tooth.x}" y="${tooth.y+yOff}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b" font-family="sans-serif" pointer-events="none">${tooth.number}</text>`;
+    const label=currentNotation==='fdi'?tooth.number:(tooth.number<=16?tooth.number:tooth.number-16);
+    html+=`<text x="${tooth.x}" y="${tooth.y+yOff}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b" font-family="sans-serif" pointer-events="none">${label}</text>`;
   });
 
-  TEETH.forEach(tooth=>{
-    html+=`<circle class="tooth-hit" cx="${tooth.x}" cy="${tooth.y}" r="18" data-key="${tooth.id}"/>`;
+  // Hit-areas
+  teeth.forEach(tooth=>{
+    html+=`<circle class="tooth-hit" cx="${tooth.x}" cy="${tooth.y}" r="18" data-fdi="${T_TO_FDI[tooth.id]||tooth.id}"/>`;
   });
 
   svg.innerHTML=html;
@@ -1128,30 +1161,30 @@ function renderConstructorSvg(){
   svg.querySelectorAll('.tooth-hit').forEach(el=>{
     el.addEventListener('click',(e)=>{
       e.stopPropagation();
-      handlePointClick(el.dataset.key);
+      handlePointClick(el.dataset.fdi);
     });
     el.addEventListener('touchend',(e)=>{
       e.preventDefault();
       e.stopPropagation();
-      handlePointClick(el.dataset.key);
+      handlePointClick(el.dataset.fdi);
     },{passive:false});
   });
 }
 
-function handlePointClick(key){
-  if(currentPath.includes(key)){
+function handlePointClick(fdiId){
+  if(currentPath.includes(fdiId)){
     showToast('Точка уже в цепочке');
     return;
   }
   if(currentPath.length>=6){
-    showToast('Максимум 6 точек в тяге');
+    showToast('Максимум 6 точек');
     return;
   }
-  currentPath.push(key);
+  currentPath.push(fdiId);
 
   if(constructorSymmetric){
-    const mirrorKey=getMirrorTooth(key);
-    if(mirrorKey&&!currentPath.includes(mirrorKey)&&mirrorKey!==key&&currentPath.length<6){
+    const mirrorKey=getMirrorToothFDI(fdiId);
+    if(mirrorKey&&!currentPath.includes(mirrorKey)&&mirrorKey!==fdiId&&currentPath.length<6){
       currentPath.push(mirrorKey);
     }
   }
@@ -1165,7 +1198,9 @@ function updateLoopHint(){
   const hint=document.getElementById('loopHint');
   if(currentPath.length>=2){
     hint.style.display='block';
-    hint.textContent=`🔵 Тяга будет замкнута: зуб ${currentPath[currentPath.length-1]} → зуб ${currentPath[0]}`;
+    const last=currentNotation==='fdi'?currentPath[currentPath.length-1]:convertPointToNotation(currentPath[currentPath.length-1],'tubler');
+    const first=currentNotation==='fdi'?currentPath[0]:convertPointToNotation(currentPath[0],'tubler');
+    hint.textContent=`🔵 Замкнётся: ${last} → ${first}`;
   }else{
     hint.style.display='none';
   }
@@ -1207,7 +1242,7 @@ function finishPath(){
   renderSchemeList();
   updateConstructorInfo();
   updateLoopHint();
-  showToast('✓ Тяга замкнута и добавлена');
+  showToast('✓ Тяга замкнута');
 }
 
 function updateSchemeName(idx,name){
@@ -1259,12 +1294,14 @@ function renderSchemeList(){
   const group=state.settings.groups.find(g=>g.id===groupId);
   const list=document.getElementById('schemeList');
   if(!group||(group.schemes||[]).length===0){
-    list.innerHTML='<div style="text-align:center;padding:10px;color:var(--muted);font-size:12px">Нет сохранённых схем</div>';
+    list.innerHTML='<div style="text-align:center;padding:10px;color:var(--muted);font-size:12px">Нет схем</div>';
     return;
   }
   list.innerHTML=group.schemes.map((s,i)=>{
     const color=getBandColor(s.bandId);
     const isWhite=color==='#ffffff';
+    // Конвертируем точки для отображения
+    const displayPoints=s.points.map(p=>convertPointToNotation(p,currentNotation));
     return`
       <div class="scheme-item" style="border-left-color:${color};${isWhite?'border-left-color:#94a3b8':''}">
         <div class="scheme-item-row">
@@ -1275,83 +1312,95 @@ function renderSchemeList(){
           <button class="remove" onclick="removeScheme(${i})">×</button>
         </div>
         <div class="points">
-          ${s.points.map((p,j)=>`<span class="point">${p}</span>${j<s.points.length-1?'<span class="arrow">→</span>':''}`).join('')}
-          ${s.points.length>1?`<span class="arrow">→</span><span class="point" style="background:#e0f2fe">${s.points[0]}</span>`:''}
+          ${displayPoints.map((p,j)=>`<span class="point">${p}</span>${j<displayPoints.length-1?'<span class="arrow">→</span>':''}`).join('')}
+          ${displayPoints.length>1?`<span class="arrow">→</span><span class="point" style="background:#e0f2fe">${displayPoints[0]}</span>`:''}
         </div>
       </div>
     `;
   }).join('');
 }
 
-function switchCheatTab(tab){
-  currentCheatTab=tab;
-  document.querySelectorAll('.cheat-tab').forEach(t=>t.classList.remove('active'));
-  document.querySelector(`.cheat-tab[data-cheat="${tab}"]`).classList.add('active');
-  renderCheat();
+// ============ TIMELINE ============
+function renderTimeline(){
+  const grid=document.getElementById('timelineGrid');
+  const slots=state.settings.activeSlots||new Array(48).fill(1);
+  const sleepStart=state.settings.sleepStart||'23:00';
+  const sleepEnd=state.settings.sleepEnd||'07:00';
+  
+  // Определяем sleep-слоты
+  const [sh,sm]=sleepStart.split(':').map(Number);
+  const [eh,em]=sleepEnd.split(':').map(Number);
+  const sleepStartSlot=sh*2+Math.floor(sm/30);
+  let sleepEndSlot=eh*2+Math.floor(em/30);
+  if(sleepEndSlot<=sleepStartSlot)sleepEndSlot+=48;
+  
+  const sleepSlots=new Set();
+  for(let i=sleepStartSlot;i<sleepEndSlot&&i<48;i++){
+    sleepSlots.add(i%48);
+  }
+  
+  grid.innerHTML='';
+  for(let i=0;i<48;i++){
+    const cell=document.createElement('div');
+    cell.className='timeline-cell';
+    if(sleepSlots.has(i)){
+      cell.classList.add('sleep');
+    }else if(slots[i]===1){
+      cell.classList.add('active');
+    }
+    cell.addEventListener('click',()=>{
+      if(sleepSlots.has(i)){
+        showToast('Это время сна');
+        return;
+      }
+      state.settings.activeSlots[i]=state.settings.activeSlots[i]===1?0:1;
+      debouncedSave();
+      renderTimeline();
+    });
+    grid.appendChild(cell);
+  }
+  
+  const activeHours=getActiveHours();
+  document.getElementById('activeHoursCount').textContent=activeHours+' ч/день';
 }
 
+// ============ ШПАРГАЛКА ============
 function renderCheat(){
   const container=document.getElementById('cheatContent');
-  if(currentCheatTab==='active'){
-    if(state.settings.groups.length===0){
-      container.innerHTML='<div class="empty-state"><div class="empty-state-icon">📋</div><div>Нет активных групп.<br>Создайте в настройках.</div></div>';
-      return;
-    }
-    container.innerHTML=state.settings.groups.map(group=>{
-      if((group.schemes||[]).length===0)return '';
-      const svg=renderGroupSvg(group);
-      return`
-        <div class="cheat-card">
-          <div class="cheat-img">${svg}</div>
-          <div class="cheat-body">
-            <div class="cheat-title">${escapeHtml(group.name)} <span style="font-size:12px;color:var(--muted);font-weight:400">· Период: ${group.periodHours}ч · ${group.schemes.length} схем</span></div>
-            <div class="cheat-schemes">
-              ${group.schemes.map(s=>{
-                const color=getBandColor(s.bandId);
-                const isWhite=color==='#ffffff';
-                return`
-                  <div class="cheat-scheme-item">
-                    <div class="cheat-scheme-name" style="display:flex;align-items:center;gap:6px">
-                      <div style="width:8px;height:8px;border-radius:50%;background:${color};${isWhite?'border:1px solid #cbd5e1':''}"></div>
-                      ${escapeHtml(s.name||'Схема')}
-                      <span style="font-size:10px;color:var(--muted);font-weight:400">· ${escapeHtml(getBandName(s.bandId))}</span>
-                    </div>
-                    <div class="cheat-points">
-                      ${s.points.map(p=>`<span class="cheat-point">${p}</span>`).join('')}
-                      ${s.points.length>1?`<span class="cheat-point" style="background:#e0f2fe">↺ ${s.points[0]}</span>`:''}
-                    </div>
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }else{
-    if(state.archive.length===0){
-      container.innerHTML='<div class="empty-state"><div class="empty-state-icon">📦</div><div>Архив пуст</div></div>';
-      return;
-    }
-    container.innerHTML=state.archive.map((item,idx)=>{
-      const svg=renderSchemeSvg(item.points,item.color||'#94a3b8');
-      return`
-        <div class="cheat-card">
-          <div class="cheat-img">${svg}</div>
-          <div class="cheat-body">
-            <div class="cheat-title">${escapeHtml(item.name||'Схема')}<span class="archived-badge">Архив</span></div>
-            <div class="cheat-meta">Архивировано: ${new Date(item.archivedAt).toLocaleDateString('ru-RU')}${item.groupName?' · Группа: '+escapeHtml(item.groupName):''}</div>
-            <div class="cheat-points">
-              ${item.points.map(p=>`<span class="cheat-point">${p}</span>`).join('')}
-            </div>
-            <div class="cheat-actions">
-              <button class="btn btn-danger btn-sm" onclick="deleteArchived(${idx})">🗑 Удалить</button>
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
+  if(state.settings.groups.length===0){
+    container.innerHTML='<div class="empty-state"><div class="empty-state-icon">📋</div><div>Нет групп</div></div>';
+    return;
   }
+  container.innerHTML=state.settings.groups.map(group=>{
+    if((group.schemes||[]).length===0)return '';
+    const svg=renderGroupSvg(group);
+    return`
+      <div class="cheat-card">
+        <div class="cheat-img">${svg}</div>
+        <div class="card" style="margin:0;border:none;box-shadow:none">
+          <div style="font-size:15px;font-weight:700;margin-bottom:8px">${escapeHtml(group.name)} <span style="font-size:12px;color:var(--muted);font-weight:400">· ${group.periodHours}ч · ${group.schemes.length} схем</span></div>
+          ${group.schemes.map(s=>{
+            const color=getBandColor(s.bandId);
+            const isWhite=color==='#ffffff';
+            const displayPoints=s.points.map(p=>convertPointToNotation(p,'fdi'));
+            return`
+              <div style="padding:8px;background:var(--bg);border-radius:8px;margin-bottom:6px">
+                <div style="font-size:12px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:6px">
+                  <div style="width:8px;height:8px;border-radius:50%;background:${color};${isWhite?'border:1px solid #cbd5e1':''}"></div>
+                  ${escapeHtml(s.name||'Схема')}
+                  <span style="font-size:10px;color:var(--muted);font-weight:400">· ${escapeHtml(getBandName(s.bandId))}</span>
+                </div>
+                <div style="display:flex;flex-wrap:wrap;gap:4px">
+                  ${displayPoints.map(p=>`<span style="background:#fff;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:600;color:var(--primary);border:1px solid var(--border)">${p}</span>`).join('')}
+                  ${displayPoints.length>1?`<span style="background:#e0f2fe;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:600;color:var(--primary)">↺ ${displayPoints[0]}</span>`:''}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 function renderGroupSvg(group){
@@ -1367,8 +1416,8 @@ function renderGroupSvg(group){
     const isWhite=color==='#ffffff';
     const closed=[...scheme.points,scheme.points[0]];
     for(let i=0;i<closed.length-1;i++){
-      const p1=TEETH_MAP[closed[i]];
-      const p2=TEETH_MAP[closed[i+1]];
+      const p1=TEETH_FDI_MAP[closed[i]];
+      const p2=TEETH_FDI_MAP[closed[i+1]];
       if(p1&&p2){
         svg+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="${color}" stroke-width="3.5" stroke-linecap="round" opacity="0.9"/>`;
         if(isWhite)svg+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" opacity="0.6"/>`;
@@ -1376,7 +1425,7 @@ function renderGroupSvg(group){
     }
   });
 
-  TEETH.forEach(tooth=>{
+  TEETH_FDI.forEach(tooth=>{
     const isActive=(group.schemes||[]).some(s=>s.points.includes(tooth.id));
     const fill=isActive?'#f472b6':'#ffffff';
     const stroke=isActive?'#ec4899':'#94a3b8';
@@ -1388,59 +1437,114 @@ function renderGroupSvg(group){
   return svg;
 }
 
-function renderSchemeSvg(points,color){
-  const isWhite=color==='#ffffff';
-  const W=600,H=340;
-  let svg=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
-    <rect width="${W}" height="${H}" fill="#f0f9ff" rx="8"/>
-    <path d="M 20 80 Q ${W/2} 50 ${W-20} 80 L ${W-20} 115 Q ${W/2} 90 20 115 Z" fill="#fecaca" stroke="#991b1b" stroke-width="1.5" opacity="0.5"/>
-    <path d="M 20 225 Q ${W/2} 250 ${W-20} 225 L ${W-20} 260 Q ${W/2} 275 20 260 Z" fill="#fecaca" stroke="#991b1b" stroke-width="1.5" opacity="0.5"/>`;
-  if(points.length>=2){
-    const closed=[...points,points[0]];
-    for(let i=0;i<closed.length-1;i++){
-      const p1=TEETH_MAP[closed[i]];
-      const p2=TEETH_MAP[closed[i+1]];
-      if(p1&&p2){
-        svg+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`;
-        if(isWhite)svg+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>`;
-      }
-    }
+// ============ СКЛАД ============
+function renderStock(){
+  const list=document.getElementById('stockList');
+  if(state.settings.bands.length===0){
+    list.innerHTML='<div class="empty-state"><div class="empty-state-icon">📦</div><div>Добавьте виды тяг в настройках</div></div>';
+    return;
   }
-  TEETH.forEach(tooth=>{
-    const isActive=points.includes(tooth.id);
-    const fill=isActive?color:'#ffffff';
-    const stroke=isActive?(isWhite?'#64748b':'#000'):'#94a3b8';
-    svg+=`<circle cx="${tooth.x}" cy="${tooth.y}" r="7" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
-    const yOff=tooth.jaw==='upper'?-16:22;
-    svg+=`<text x="${tooth.x}" y="${tooth.y+yOff}" text-anchor="middle" font-size="9" font-weight="700" fill="#1e293b" font-family="sans-serif">${tooth.number}</text>`;
-  });
-  svg+=`</svg>`;
-  return svg;
+  list.innerHTML=state.settings.bands.map(band=>{
+    let totalPerDay=0;
+    state.settings.groups.forEach(group=>{
+      const usage=getGroupBandUsage(group);
+      const qty=usage[band.id]||0;
+      if(qty>0)totalPerDay+=qty*(24/group.periodHours);
+    });
+    const daysLeft=totalPerDay>0?Math.floor(band.remaining/totalPerDay):Infinity;
+    const pct=band.totalPacks*band.packSize>0?Math.max(0,Math.min(100,(band.remaining/(band.totalPacks*band.packSize))*100)):0;
+    const low=band.remaining<LOW_STOCK_THRESHOLD;
+    const isWhite=band.color==='#ffffff';
+    return`
+      <div class="band-item">
+        <div class="band-item-header">
+          <div class="band-dot" style="background:${band.color};${isWhite?'border:1px solid #cbd5e1;box-shadow:none':''}"></div>
+          <div style="flex:1;font-weight:700">${escapeHtml(band.name)}</div>
+          <div class="band-stock ${low?'low':''}" style="font-size:13px;font-weight:700;padding:4px 10px;border-radius:10px;background:${low?'#fef2f2':'var(--bg)'};color:${low?'var(--danger)':'var(--text)'}">${band.remaining} шт</div>
+        </div>
+        <div class="pack-info">
+          <div><div class="label">Всего куплено</div><div class="val">${band.totalPacks*band.packSize} шт</div></div>
+          <div><div class="label">Расход/день</div><div class="val">${totalPerDay.toFixed(1)}</div></div>
+          <div><div class="label">Хватит на</div><div class="val">${daysLeft===Infinity?'∞':daysLeft+' дн.'}</div></div>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
-function archiveScheme(groupId,schemeId){
-  const group=state.settings.groups.find(g=>g.id===groupId);
-  if(!group)return;
-  const schemeIdx=group.schemes.findIndex(s=>s.id===schemeId);
-  if(schemeIdx===-1)return;
-  const scheme=group.schemes[schemeIdx];
-  state.archive.push({...scheme,color:getBandColor(scheme.bandId),groupName:group.name,archivedAt:Date.now()});
-  group.schemes.splice(schemeIdx,1);
+function openPurchaseModal(){
+  const select=document.getElementById('purchaseBand');
+  if(state.settings.bands.length===0){
+    select.innerHTML='<option value="">Сначала добавьте вид</option>';
+  }else{
+    select.innerHTML=state.settings.bands.map(b=>`<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
+  }
+  document.getElementById('purchasePacks').value=1;
+  document.getElementById('purchasePackSize').value=100;
+  document.getElementById('purchasePrice').value=0;
+  document.getElementById('purchaseDate').value=formatDateISO(new Date());
+  renderPurchaseHistory();
+  document.getElementById('purchaseModal').classList.add('show');
+}
+function closePurchaseModal(){document.getElementById('purchaseModal').classList.remove('show')}
+
+function addPurchase(){
+  const bandId=document.getElementById('purchaseBand').value;
+  const packs=parseInt(document.getElementById('purchasePacks').value)||0;
+  const packSize=parseInt(document.getElementById('purchasePackSize').value)||100;
+  const price=parseFloat(document.getElementById('purchasePrice').value)||0;
+  const date=document.getElementById('purchaseDate').value||formatDateISO(new Date());
+  
+  if(!bandId){showToast('Выберите вид');return}
+  if(packs<=0){showToast('Укажите кол-во');return}
+  
+  const band=state.settings.bands.find(b=>b.id===bandId);
+  if(band){
+    band.remaining+=packs*packSize;
+    band.totalPacks=(band.totalPacks||0)+packs;
+  }
+  
+  state.purchases.push({id:'p'+Date.now(),bandId,packs,packSize,price,date,timestamp:Date.now()});
   saveState();
-  renderCheat();
-  showToast('📦 В архив');
+  renderPurchaseHistory();
+  renderStock();
+  showToast(`✓ Добавлено ${packs*packSize} шт`);
 }
 
-function deleteArchived(idx){
-  if(!confirm('Удалить из архива?'))return;
-  state.archive.splice(idx,1);
+function renderPurchaseHistory(){
+  const container=document.getElementById('purchaseHistory');
+  if(state.purchases.length===0){
+    container.innerHTML='<div style="text-align:center;padding:10px;color:var(--muted);font-size:12px">Нет покупок</div>';
+    return;
+  }
+  container.innerHTML=[...state.purchases].reverse().map(p=>{
+    const band=state.settings.bands.find(b=>b.id===p.bandId);
+    return`
+      <div class="purchase-item">
+        <div class="dot" style="background:${band?.color||'#94a3b8'}"></div>
+        <div class="info">
+          <div class="name">${band?escapeHtml(band.name):'Удалено'} · ${p.packs} пач. × ${p.packSize} шт</div>
+          <div class="meta">${p.date} · ${p.price} ₽/пач.</div>
+        </div>
+        <button class="btn btn-danger btn-sm" style="flex:0;padding:6px 10px" onclick="removePurchase('${p.id}')">×</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function removePurchase(id){
+  if(!confirm('Удалить запись? Остаток не изменится.'))return;
+  state.purchases=state.purchases.filter(p=>p.id!==id);
   saveState();
-  renderCheat();
+  renderPurchaseHistory();
 }
 
+// ============ НАСТРОЙКИ ============
 function renderSettings(){
   document.getElementById('startDate').value=state.settings.startDate||'';
   document.getElementById('endDate').value=state.settings.endDate||'';
+  document.getElementById('sleepStart').value=state.settings.sleepStart||'23:00';
+  document.getElementById('sleepEnd').value=state.settings.sleepEnd||'07:00';
   
   const groupsContainer=document.getElementById('groupsSettings');
   if(state.settings.groups.length===0){
@@ -1467,7 +1571,7 @@ function renderSettings(){
   
   const bandsContainer=document.getElementById('bandsSettings');
   if(state.settings.bands.length===0){
-    bandsContainer.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Добавьте первый вид тяг</div>';
+    bandsContainer.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Добавьте первый вид</div>';
     return;
   }
   
@@ -1503,11 +1607,6 @@ function renderSettings(){
             <input type="number" class="form-input" value="${band.remaining}" data-field="remaining" oninput="autoSaveBand('${band.id}','remaining',this.value)" min="0" step="1">
           </div>
         </div>
-        <div class="pack-info" id="pack-info-${band.id}">
-          <div><div class="label">Всего</div><div class="val">${band.totalPacks*band.packSize} шт</div></div>
-          <div><div class="label">Цена/шт</div><div class="val">${band.packSize>0?(band.packCost/band.packSize).toFixed(1):0} ₽</div></div>
-          <div><div class="label">Сумма</div><div class="val">${band.totalPacks*band.packCost} ₽</div></div>
-        </div>
         <div style="margin-top:10px">
           <label class="form-label">Цвет</label>
           <div class="color-picker">
@@ -1523,8 +1622,12 @@ function autoSaveDates(){
   state.settings.startDate=document.getElementById('startDate').value;
   state.settings.endDate=document.getElementById('endDate').value;
   debouncedSave();
-  const ind=document.getElementById('datesSaved');
-  if(ind){ind.classList.add('show');setTimeout(()=>ind.classList.remove('show'),1500)}
+}
+
+function autoSaveSleep(){
+  state.settings.sleepStart=document.getElementById('sleepStart').value;
+  state.settings.sleepEnd=document.getElementById('sleepEnd').value;
+  debouncedSave();
 }
 
 function autoSaveBand(bandId,field,value){
@@ -1536,17 +1639,6 @@ function autoSaveBand(bandId,field,value){
     band[field]=value;
   }
   debouncedSave();
-  
-  if(['packSize','packCost','totalPacks'].includes(field)){
-    const info=document.getElementById('pack-info-'+bandId);
-    if(info){
-      info.innerHTML=`
-        <div><div class="label">Всего</div><div class="val">${band.totalPacks*band.packSize} шт</div></div>
-        <div><div class="label">Цена/шт</div><div class="val">${band.packSize>0?(band.packCost/band.packSize).toFixed(1):0} ₽</div></div>
-        <div><div class="label">Сумма</div><div class="val">${band.totalPacks*band.packCost} ₽</div></div>
-      `;
-    }
-  }
 }
 
 function selectColor(bandId,color){
@@ -1569,7 +1661,7 @@ function addBand(){
 }
 
 function removeBand(id){
-  if(!confirm('Удалить этот вид тяг?'))return;
+  if(!confirm('Удалить вид?'))return;
   state.settings.bands=state.settings.bands.filter(b=>b.id!==id);
   saveState();
   renderSettings();
@@ -1600,7 +1692,7 @@ function saveGroupModal(){
   saveState();
   document.getElementById('groupModal').classList.remove('show');
   renderSettings();
-  showToast('✓ Группа сохранена');
+  showToast('✓ Сохранено');
 }
 
 function deleteGroup(){
@@ -1611,7 +1703,6 @@ function deleteGroup(){
   saveState();
   document.getElementById('groupModal').classList.remove('show');
   renderSettings();
-  showToast('Группа удалена');
 }
 
 function exportData(){
@@ -1619,9 +1710,9 @@ function exportData(){
   const blob=new Blob([data],{type:'application/json'});
   const url=URL.createObjectURL(blob);
   const a=document.createElement('a');
-  a.href=url;a.download=`braces-bands-${formatDateISO(new Date())}.json`;
+  a.href=url;a.download=`braces-${formatDateISO(new Date())}.json`;
   a.click();URL.revokeObjectURL(url);
-  showToast('📤 Данные экспортированы');
+  showToast('📤 Экспортировано');
 }
 
 function importData(event){
@@ -1632,9 +1723,9 @@ function importData(event){
       const data=JSON.parse(e.target.result);
       if(data.settings&&data.history!==undefined){
         state=data;migrateData();saveState();
-        showToast('✓ Данные импортированы');renderHome();
+        showToast('✓ Импортировано');renderHome();
       }else showToast('⚠ Неверный формат');
-    }catch(err){showToast('⚠ Ошибка чтения')}
+    }catch(err){showToast('⚠ Ошибка')}
   };
   reader.readAsText(file);event.target.value='';
 }
@@ -1663,6 +1754,7 @@ function showToast(msg){
 function tick(){
   const activeTab=document.querySelector('.tab-content.active');
   if(activeTab&&activeTab.id==='tab-home')renderHome();
+  updateBellBadge();
   state.settings.groups.forEach(group=>{
     const timer=state.timers[group.id];
     if(timer&&timer.nextChangeTime){
@@ -1682,9 +1774,11 @@ setInterval(tick,1000);
 window.addEventListener('beforeunload',saveState);
 document.getElementById('timeModal').addEventListener('click',(e)=>{if(e.target.id==='timeModal')closeTimeModal()});
 document.getElementById('groupModal').addEventListener('click',(e)=>{if(e.target.id==='groupModal')document.getElementById('groupModal').classList.remove('show')});
+document.getElementById('purchaseModal').addEventListener('click',(e)=>{if(e.target.id==='purchaseModal')closePurchaseModal()});
+document.getElementById('brokenModal').addEventListener('click',(e)=>{if(e.target.id==='brokenModal')closeBrokenModal()});
+document.getElementById('bellModal').addEventListener('click',(e)=>{if(e.target.id==='bellModal')closeBellModal()});
 document.addEventListener('touchstart',()=>{if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}},{once:true});
 document.addEventListener('click',()=>{if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}},{once:true});
 </script>
 </body>
 </html>
-```
