@@ -3,267 +3,91 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Админ-панель - Тяги для брекетов</title>
+<title>Админ-панель — Тяги для брекетов</title>
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body {
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  background: #f0f9ff;
-  color: #0f172a;
-}
-header {
-  background: linear-gradient(135deg, #0ea5e9, #0369a1);
-  color: white;
-  padding: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-header h1 { font-size: 20px; }
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 20px;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 15px;
-  margin-bottom: 30px;
-}
-.stat-card {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-.stat-value {
-  font-size: 32px;
-  font-weight: 700;
-  color: #0ea5e9;
-}
-.stat-label {
-  font-size: 12px;
-  color: #64748b;
-  margin-top: 5px;
-}
-.tabs {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
-  border-bottom: 2px solid #e2e8f0;
-}
-.tab {
-  padding: 12px 20px;
-  background: none;
-  border: none;
-  font-size: 14px;
-  font-weight: 600;
-  color: #64748b;
-  cursor: pointer;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -2px;
-}
-.tab.active {
-  color: #0ea5e9;
-  border-bottom-color: #0ea5e9;
-}
-.tab-content { display: none; }
-.tab-content.active { display: block; }
-.user-list {
-  background: white;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-.user-item {
-  padding: 15px 20px;
-  border-bottom: 1px solid #e2e8f0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.user-item:last-child { border-bottom: none; }
-.user-info { flex: 1; min-width: 250px; }
-.user-email { font-weight: 600; font-size: 14px; }
-.user-meta { font-size: 12px; color: #64748b; margin-top: 4px; }
-.user-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-.btn {
-  padding: 8px 16px;
-  border: none;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.1s;
-}
-.btn:active { transform: scale(0.95); }
-.btn-danger { background: #fef2f2; color: #ef4444; }
-.btn-success { background: #f0fdf4; color: #10b981; }
-.btn-warning { background: #fef3c7; color: #f59e0b; }
-.btn-primary { background: #0ea5e9; color: white; }
-.badge {
-  display: inline-block;
-  padding: 3px 8px;
-  border-radius: 10px;
-  font-size: 11px;
-  font-weight: 600;
-  margin-left: 8px;
-}
-.badge-blocked { background: #fef2f2; color: #ef4444; }
-.badge-admin { background: #f0fdf4; color: #10b981; }
-.ticket-item {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  margin-bottom: 15px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-.ticket-header {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 10px;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.ticket-type {
-  font-weight: 700;
-  font-size: 14px;
-}
-.ticket-status {
-  padding: 4px 10px;
-  border-radius: 10px;
-  font-size: 11px;
-  font-weight: 600;
-}
-.status-open { background: #fef3c7; color: #f59e0b; }
-.status-resolved { background: #f0fdf4; color: #10b981; }
-.ticket-body {
-  font-size: 13px;
-  color: #475569;
-  line-height: 1.5;
-  margin-bottom: 10px;
-}
-.ticket-footer {
-  font-size: 11px;
-  color: #94a3b8;
-}
-.modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.5);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: 20px;
-}
-.modal.show { display: flex; }
-.modal-content {
-  background: white;
-  padding: 30px;
-  border-radius: 16px;
-  max-width: 500px;
-  width: 100%;
-}
-.modal-title {
-  font-size: 18px;
-  font-weight: 700;
-  margin-bottom: 20px;
-}
-.form-group { margin-bottom: 15px; }
-.form-group label {
-  display: block;
-  font-size: 13px;
-  font-weight: 600;
-  color: #64748b;
-  margin-bottom: 6px;
-}
-.form-group input, .form-group textarea {
-  width: 100%;
-  padding: 10px;
-  border: 1px solid #e2e8f0;
-  border-radius: 8px;
-  font-size: 14px;
-}
-.form-group textarea { resize: vertical; min-height: 80px; }
-.toast {
-  position: fixed;
-  top: 20px;
-  right: 20px;
-  background: #10b981;
-  color: white;
-  padding: 12px 20px;
-  border-radius: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  z-index: 2000;
-  opacity: 0;
-  transform: translateY(-20px);
-  transition: all 0.3s;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-}
-.toast.show {
-  opacity: 1;
-  transform: translateY(0);
-}
-.toast.error { background: #ef4444; }
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f0f9ff;color:#0f172a}
+header{background:linear-gradient(135deg,#0ea5e9,#0369a1);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:18px}
+.container{max-width:1200px;margin:0 auto;padding:20px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:24px}
+.stat-card{background:#fff;padding:16px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.stat-value{font-size:28px;font-weight:700;color:#0ea5e9}
+.stat-label{font-size:11px;color:#64748b;margin-top:4px}
+.tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:2px solid #e2e8f0;overflow-x:auto}
+.tab{padding:10px 16px;background:none;border:none;font-size:13px;font-weight:600;color:#64748b;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;font-family:inherit}
+.tab.active{color:#0ea5e9;border-bottom-color:#0ea5e9}
+.tab-content{display:none}
+.tab-content.active{display:block}
+.user-list,.ticket-list{background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.user-item,.ticket-item{padding:14px 18px;border-bottom:1px solid #e2e8f0}
+.user-item:last-child,.ticket-item:last-child{border-bottom:none}
+.user-email,.ticket-subject{font-weight:600;font-size:14px}
+.user-meta,.ticket-meta{font-size:11px;color:#64748b;margin-top:4px}
+.user-actions,.ticket-actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.btn{padding:7px 14px;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn-danger{background:#fef2f2;color:#ef4444}
+.btn-success{background:#f0fdf4;color:#10b981}
+.btn-warning{background:#fef3c7;color:#d97706}
+.btn-primary{background:#0ea5e9;color:#fff}
+.btn-secondary{background:#f1f5f9;color:#475569}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600;margin-left:6px}
+.badge-blocked{background:#fef2f2;color:#ef4444}
+.badge-admin{background:#f0fdf4;color:#10b981}
+.ticket-status{display:inline-block;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:600}
+.status-open{background:#fef3c7;color:#92400e}
+.status-resolved{background:#d1fae5;color:#065f46}
+.status-closed{background:#e2e8f0;color:#475569}
+.ticket-messages{margin-top:10px;padding-top:10px;border-top:1px solid #e2e8f0}
+.ticket-message{padding:8px 10px;border-radius:8px;margin-bottom:6px;font-size:13px;line-height:1.4}
+.ticket-message.user{background:#e0f2fe;border-left:3px solid #0ea5e9}
+.ticket-message.admin{background:#f0fdf4;border-left:3px solid #10b981}
+.ticket-message .role{font-weight:700;font-size:11px;margin-bottom:2px}
+.ticket-message .meta{font-size:10px;color:#64748b;margin-top:3px}
+.reply-form{margin-top:10px;display:flex;gap:8px}
+.reply-form textarea{flex:1;padding:8px;border:1px solid #e2e8f0;border-radius:8px;font-size:13px;font-family:inherit;min-height:60px;resize:vertical}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:1000;padding:20px}
+.modal.show{display:flex}
+.modal-content{background:#fff;padding:24px;border-radius:16px;max-width:500px;width:100%}
+.modal-title{font-size:18px;font-weight:700;margin-bottom:16px}
+.form-group{margin-bottom:12px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:#64748b;margin-bottom:6px}
+.form-group input,.form-group textarea{width:100%;padding:10px;border:1px solid #e2e8f0;border-radius:8px;font-size:14px;font-family:inherit}
+.form-group textarea{min-height:80px;resize:vertical}
+.toast{position:fixed;top:20px;right:20px;background:#10b981;color:#fff;padding:12px 20px;border-radius:10px;font-size:14px;font-weight:600;z-index:2000;opacity:0;transform:translateY(-20px);transition:all .3s;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.error{background:#ef4444}
 </style>
 </head>
 <body>
 <header>
-  <h1>🔐 Админ-панель</h1>
-  <button class="btn btn-primary" onclick="logout()">Выйти</button>
+<h1>🔐 Админ-панель</h1>
+<button class="btn btn-primary" onclick="logout()">Выйти</button>
 </header>
-
 <div class="container">
-  <div class="stats">
-    <div class="stat-card">
-      <div class="stat-value" id="totalUsers">0</div>
-      <div class="stat-label">Всего пользователей</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-value" id="activeUsers">0</div>
-      <div class="stat-label">Активных</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-value" id="blockedUsers">0</div>
-      <div class="stat-label">Заблокировано</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-value" id="openTickets">0</div>
-      <div class="stat-label">Открытых тикетов</div>
-    </div>
-  </div>
-
-  <div class="tabs">
-    <button class="tab active" onclick="switchTab('users')">👥 Пользователи</button>
-    <button class="tab" onclick="switchTab('tickets')">🎫 Тикеты</button>
-  </div>
-
-  <div class="tab-content active" id="tab-users">
-    <div class="user-list" id="userList"></div>
-  </div>
-
-  <div class="tab-content" id="tab-tickets">
-    <div id="ticketList"></div>
-  </div>
+<div class="stats">
+<div class="stat-card"><div class="stat-value" id="totalUsers">0</div><div class="stat-label">Всего пользователей</div></div>
+<div class="stat-card"><div class="stat-value" id="activeUsers">0</div><div class="stat-label">Активных</div></div>
+<div class="stat-card"><div class="stat-value" id="blockedUsers">0</div><div class="stat-label">Заблокировано</div></div>
+<div class="stat-card"><div class="stat-value" id="openTickets">0</div><div class="stat-label">Открытых тикетов</div></div>
+</div>
+<div class="tabs">
+<button class="tab active" onclick="switchTab('users')">👥 Пользователи</button>
+<button class="tab" onclick="switchTab('tickets')">🎫 Тикеты</button>
+</div>
+<div class="tab-content active" id="tab-users"><div class="user-list" id="userList"></div></div>
+<div class="tab-content" id="tab-tickets"><div class="ticket-list" id="ticketList"></div></div>
 </div>
 
-<!-- Модалка сброса пароля -->
 <div class="modal" id="resetModal">
-  <div class="modal-content">
-    <div class="modal-title">Сброс пароля для <span id="resetEmail"></span></div>
-    <div style="font-size:13px;color:#64748b;margin-bottom:20px;line-height:1.5">
-      Пользователю будет отправлено письмо со ссылкой на сброс пароля. Он сам установит новый пароль по этой ссылке.
-    </div>
-    <div style="display:flex;gap:10px">
-      <button class="btn btn-primary" onclick="confirmReset()">Отправить письмо</button>
-      <button class="btn btn-secondary" onclick="closeResetModal()" style="background:#f0f9ff;color:#0ea5e9">Отмена</button>
-    </div>
-  </div>
+<div class="modal-content">
+<div class="modal-title">Сброс пароля: <span id="resetEmail"></span></div>
+<div style="font-size:13px;color:#64748b;margin-bottom:16px;line-height:1.5">Пользователю будет отправлено письмо со ссылкой на сброс пароля. Он сам установит новый пароль.</div>
+<div style="display:flex;gap:10px">
+<button class="btn btn-primary" onclick="confirmReset()">Отправить письмо</button>
+<button class="btn btn-secondary" onclick="closeResetModal()">Отмена</button>
+</div>
+</div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -274,177 +98,151 @@ header h1 { font-size: 20px; }
 <script src="firebase-config.js"></script>
 
 <script>
-let currentResetEmail = null;
+let currentResetEmail=null;
+let allTickets=[];
 
-// Проверка прав админа
-auth.onAuthStateChanged(async user => {
-  if (!user) {
-    window.location.href = 'login.html';
-    return;
-  }
-  
-  const doc = await db.collection('users').doc(user.uid).get();
-  if (!doc.exists || doc.data().role !== 'admin') {
-    alert('Доступ запрещён');
-    window.location.href = 'index.html';
-  } else {
-    loadStats();
-    loadUsers();
-    loadTickets();
-  }
+auth.onAuthStateChanged(async user=>{
+if(!user){window.location.href='login.html';return}
+const doc=await db.collection('users').doc(user.uid).get();
+if(!doc.exists||doc.data().role!=='admin'){alert('Доступ запрещён');window.location.href='index.html'}
+else{loadStats();loadUsers();loadTickets()}
 });
 
-async function loadStats() {
-  const usersSnap = await db.collection('users').get();
-  const ticketsSnap = await db.collection('tickets').where('status', '==', 'open').get();
-  
-  let total = 0, active = 0, blocked = 0;
-  usersSnap.forEach(doc => {
-    total++;
-    if (doc.data().blocked) blocked++;
-    else active++;
-  });
-  
-  document.getElementById('totalUsers').textContent = total;
-  document.getElementById('activeUsers').textContent = active;
-  document.getElementById('blockedUsers').textContent = blocked;
-  document.getElementById('openTickets').textContent = ticketsSnap.size;
+async function loadStats(){
+const usersSnap=await db.collection('users').get();
+const ticketsSnap=await db.collection('tickets').where('status','==','open').get();
+let total=0,active=0,blocked=0;
+usersSnap.forEach(doc=>{total++;if(doc.data().blocked)blocked++;else active++});
+document.getElementById('totalUsers').textContent=total;
+document.getElementById('activeUsers').textContent=active;
+document.getElementById('blockedUsers').textContent=blocked;
+document.getElementById('openTickets').textContent=ticketsSnap.size;
 }
 
-async function loadUsers() {
-  const usersSnap = await db.collection('users').orderBy('createdAt', 'desc').get();
-  const list = document.getElementById('userList');
-  
-  if (usersSnap.empty) {
-    list.innerHTML = '<div style="padding:40px;text-align:center;color:#64748b">Нет пользователей</div>';
-    return;
-  }
-  
-  list.innerHTML = usersSnap.docs.map(doc => {
-    const data = doc.data();
-    const lastLogin = data.lastLogin ? new Date(data.lastLogin.seconds * 1000).toLocaleString('ru-RU') : 'Никогда';
-    const created = data.createdAt ? new Date(data.createdAt.seconds * 1000).toLocaleDateString('ru-RU') : '';
-    
-    return `
-      <div class="user-item">
-        <div class="user-info">
-          <div class="user-email">
-            ${data.email}
-            ${data.blocked ? '<span class="badge badge-blocked">Заблокирован</span>' : ''}
-            ${data.role === 'admin' ? '<span class="badge badge-admin">Админ</span>' : ''}
-          </div>
-          <div class="user-meta">
-            Регистрация: ${created} · Последний вход: ${lastLogin}
-          </div>
-          <div class="user-meta">
-            Устройство: ${data.lastLoginDevice || 'Неизвестно'}
-          </div>
-        </div>
-        <div class="user-actions">
-          ${!data.blocked ? `<button class="btn btn-warning" onclick="toggleBlock('${doc.id}', true)">Блокировать</button>` : ''}
-          ${data.blocked ? `<button class="btn btn-success" onclick="toggleBlock('${doc.id}', false)">Разблокировать</button>` : ''}
-          <button class="btn btn-primary" onclick="openResetModal('${data.email}')">Сбросить пароль</button>
-        </div>
-      </div>
-    `;
-  }).join('');
+async function loadUsers(){
+const usersSnap=await db.collection('users').orderBy('createdAt','desc').get();
+const list=document.getElementById('userList');
+if(usersSnap.empty){list.innerHTML='<div style="padding:30px;text-align:center;color:#64748b">Нет пользователей</div>';return}
+list.innerHTML=usersSnap.docs.map(doc=>{
+const data=doc.data();
+const lastLogin=data.lastLogin?new Date(data.lastLogin.seconds*1000).toLocaleString('ru-RU'):'Никогда';
+const created=data.createdAt?new Date(data.createdAt.seconds*1000).toLocaleDateString('ru-RU'):'';
+return`<div class="user-item">
+<div class="user-email">${data.email}${data.blocked?'<span class="badge badge-blocked">Заблокирован</span>':''}${data.role==='admin'?'<span class="badge badge-admin">Админ</span>':''}</div>
+<div class="user-meta">Регистрация: ${created} · Последний вход: ${lastLogin}</div>
+<div class="user-meta">Устройство: ${data.lastLoginDevice||'Неизвестно'}</div>
+<div class="user-actions">
+${!data.blocked?`<button class="btn btn-warning" onclick="toggleBlock('${doc.id}',true)">Блокировать</button>`:''}
+${data.blocked?`<button class="btn btn-success" onclick="toggleBlock('${doc.id}',false)">Разблокировать</button>`:''}
+<button class="btn btn-primary" onclick="openResetModal('${data.email}')">Сбросить пароль</button>
+</div>
+</div>`}).join('');
 }
 
-async function toggleBlock(userId, block) {
-  if (!confirm(block ? 'Заблокировать пользователя?' : 'Разблокировать пользователя?')) return;
-  
-  await db.collection('users').doc(userId).update({ blocked: block });
-  showToast(block ? 'Пользователь заблокирован' : 'Пользователь разблокирован');
-  loadUsers();
-  loadStats();
+async function toggleBlock(userId,block){
+if(!confirm(block?'Заблокировать пользователя?':'Разблокировать пользователя?'))return;
+await db.collection('users').doc(userId).update({blocked:block});
+showToast(block?'Пользователь заблокирован':'Пользователь разблокирован');
+loadUsers();loadStats();
 }
 
-function openResetModal(email) {
-  currentResetEmail = email;
-  document.getElementById('resetEmail').textContent = email;
-  document.getElementById('resetModal').classList.add('show');
+function openResetModal(email){currentResetEmail=email;document.getElementById('resetEmail').textContent=email;document.getElementById('resetModal').classList.add('show')}
+function closeResetModal(){document.getElementById('resetModal').classList.remove('show');currentResetEmail=null}
+
+async function confirmReset(){
+if(!currentResetEmail)return;
+try{await auth.sendPasswordResetEmail(currentResetEmail);showToast('✓ Письмо отправлено на '+currentResetEmail);closeResetModal()}
+catch(error){showToast('Ошибка: '+error.message,true)}
 }
 
-function closeResetModal() {
-  document.getElementById('resetModal').classList.remove('show');
-  currentResetEmail = null;
+async function loadTickets(){
+const ticketsSnap=await db.collection('tickets').orderBy('createdAt','desc').get();
+const list=document.getElementById('ticketList');
+allTickets=[];
+ticketsSnap.forEach(doc=>allTickets.push({id:doc.id,...doc.data()}));
+if(allTickets.length===0){list.innerHTML='<div style="padding:30px;text-align:center;color:#64748b">Нет тикетов</div>';return}
+const typeLabels={question:'❓ Вопрос',problem:'⚠️ Проблема',request:'📝 Запрос'};
+const statusLabels={open:'Открыт',resolved:'Решён',closed:'Закрыт'};
+list.innerHTML=allTickets.map(t=>{
+const time=t.createdAt?new Date(t.createdAt.seconds*1000).toLocaleString('ru-RU'):'—';
+let messagesHtml='';
+if(t.messages&&t.messages.length){
+messagesHtml='<div class="ticket-messages">'+t.messages.map(m=>{
+const mTime=m.timestamp?(m.timestamp.seconds?new Date(m.timestamp.seconds*1000).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):''):'';
+return`<div class="ticket-message ${m.role}"><div class="role">${m.role==='admin'?'👨‍💼 Админ':'👤 '+escapeHtml(t.userEmail||'Пользователь')}</div><div>${escapeHtml(m.text||'')}</div><div class="meta">${mTime}</div></div>`}).join('')+'</div>';
+}
+return`<div class="ticket-item">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+<div class="ticket-subject">${escapeHtml(t.subject||'Без темы')} <span class="ticket-status status-${t.status||'open'}">${statusLabels[t.status]||'Открыт'}</span></div>
+<div style="font-size:11px;color:#64748b">${typeLabels[t.type]||t.type}</div>
+</div>
+<div class="ticket-meta">От: ${escapeHtml(t.userEmail||'—')} · ${time}</div>
+${messagesHtml}
+<div class="reply-form">
+<textarea id="reply-${t.id}" placeholder="Ваш ответ..."></textarea>
+<button class="btn btn-success" onclick="sendReply('${t.id}')">Ответить</button>
+<button class="btn btn-primary" onclick="resolveTicket('${t.id}')">✓ Решён</button>
+<button class="btn btn-secondary" onclick="closeTicket('${t.id}')">Закрыть</button>
+<button class="btn btn-danger" onclick="deleteTicket('${t.id}')">🗑</button>
+</div>
+</div>`}).join('');
 }
 
-async function confirmReset() {
-  if (!currentResetEmail) return;
-  
-  try {
-    await auth.sendPasswordResetEmail(currentResetEmail);
-    showToast(`✓ Письмо отправлено на ${currentResetEmail}`);
-    closeResetModal();
-  } catch (error) {
-    showToast(`Ошибка: ${error.message}`, true);
-  }
+async function sendReply(ticketId){
+const textarea=document.getElementById('reply-'+ticketId);
+const text=textarea.value.trim();
+if(!text){showToast('Введите ответ',true);return}
+try{
+const ticket=allTickets.find(t=>t.id===ticketId);
+const messages=ticket.messages||[];
+messages.push({role:'admin',text:text,timestamp:firebase.firestore.FieldValue.serverTimestamp()});
+await db.collection('tickets').doc(ticketId).update({
+messages:messages,
+adminReply:text,
+adminReplyAt:firebase.firestore.FieldValue.serverTimestamp(),
+lastAdminReply:firebase.firestore.FieldValue.serverTimestamp()
+});
+showToast('✓ Ответ отправлен');
+loadTickets();loadStats();
+}catch(e){showToast('Ошибка: '+e.message,true)}
 }
 
-async function loadTickets() {
-  const ticketsSnap = await db.collection('tickets').orderBy('createdAt', 'desc').get();
-  const list = document.getElementById('ticketList');
-  
-  if (ticketsSnap.empty) {
-    list.innerHTML = '<div style="padding:40px;text-align:center;color:#64748b">Нет тикетов</div>';
-    return;
-  }
-  
-  list.innerHTML = ticketsSnap.docs.map(doc => {
-    const data = doc.data();
-    const date = data.createdAt ? new Date(data.createdAt.seconds * 1000).toLocaleString('ru-RU') : '';
-    const typeLabels = {
-      'password_reset': '🔑 Запрос сброса пароля',
-      'admin_password_reset': '🔐 Сброс пароля админом',
-      'support': '💬 Поддержка'
-    };
-    
-    return `
-      <div class="ticket-item">
-        <div class="ticket-header">
-          <div class="ticket-type">${typeLabels[data.type] || data.type}</div>
-          <div class="ticket-status status-${data.status}">${data.status === 'open' ? 'Открыт' : 'Решён'}</div>
-        </div>
-        <div class="ticket-body">
-          <strong>Email:</strong> ${data.email || 'N/A'}<br>
-          <strong>Дата последнего входа:</strong> ${data.lastLoginDate || 'N/A'}<br>
-          <strong>Описание:</strong> ${data.description || 'N/A'}
-          ${data.comment ? `<br><strong>Комментарий админа:</strong> ${data.comment}` : ''}
-        </div>
-        <div class="ticket-footer">
-          Создан: ${date}
-          ${data.status === 'open' ? `<button class="btn btn-success" style="margin-left:10px" onclick="resolveTicket('${doc.id}')">Закрыть тикет</button>` : ''}
-        </div>
-      </div>
-    `;
-  }).join('');
+async function resolveTicket(ticketId){
+await db.collection('tickets').doc(ticketId).update({status:'resolved'});
+showToast('Тикет отмечен решённым');
+loadTickets();loadStats();
 }
 
-async function resolveTicket(ticketId) {
-  await db.collection('tickets').doc(ticketId).update({ status: 'resolved' });
-  showToast('Тикет закрыт');
-  loadTickets();
-  loadStats();
+async function closeTicket(ticketId){
+await db.collection('tickets').doc(ticketId).update({status:'closed'});
+showToast('Тикет закрыт');
+loadTickets();loadStats();
 }
 
-function switchTab(tab) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-  document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
-  event.target.classList.add('active');
-  document.getElementById('tab-' + tab).classList.add('active');
+async function deleteTicket(ticketId){
+if(!confirm('Удалить тикет?'))return;
+await db.collection('tickets').doc(ticketId).delete();
+showToast('Тикет удалён');
+loadTickets();loadStats();
 }
 
-function logout() {
-  auth.signOut().then(() => window.location.href = 'login.html');
+function switchTab(tab){
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+event.target.classList.add('active');
+document.getElementById('tab-'+tab).classList.add('active');
 }
 
-function showToast(msg, isError = false) {
-  const toast = document.getElementById('toast');
-  toast.textContent = msg;
-  toast.className = 'toast show' + (isError ? ' error' : '');
-  setTimeout(() => toast.className = 'toast', 3000);
+function logout(){auth.signOut().then(()=>window.location.href='login.html')}
+
+function showToast(msg,isError=false){
+const toast=document.getElementById('toast');
+toast.textContent=msg;
+toast.className='toast show'+(isError?' error':'');
+setTimeout(()=>toast.className='toast',3000);
 }
+
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 </script>
 </body>
 </html>
