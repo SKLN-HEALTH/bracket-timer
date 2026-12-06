@@ -1356,6 +1356,7 @@ const isWhite=color==='#ffffff';
 indicator.innerHTML=`<div class="band-indicator-dot" style="background:${color};${isWhite?'border:1px solid #cbd5e1':''}"></div><span>${escapeHtml(getBandName(constructorBandId))}</span>`;
 }
 function getTeethForNotation(){return currentNotation==='fdi'?TEETH_FDI:TEETH_ALT}
+  function getTeethMapForNotation(){return currentNotation==='fdi'?TEETH_FDI_MAP:TEETH_ALT_MAP}
 function convertPointToNotation(pointId,target){
 if(!pointId)return null;
 if(target==='fdi')return pointId;
