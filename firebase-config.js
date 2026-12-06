@@ -1,5 +1,5 @@
 const firebaseConfig = {
-  apiKey: "AIzaSyCqatzyTYNxTZPGrtgKFOWo3W8hf9z16EsЬ",
+  apiKey: "AIzaSyCqatzyTYNxTZPGrtgKFOWo3W8hf9z16Es",
   authDomain: "bracestimer.firebaseapp.com",
   projectId: "bracestimer",
   storageBucket: "bracestimer.firebasestorage.app",
