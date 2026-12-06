@@ -641,7 +641,14 @@ let lastCheckedReply=null;
 let audioNotification=null;
 let unreadTicketReplies=0;
 let ticketPollingInterval=null;
-
+// Загружаем время последней проверки из localStorage
+try{
+const saved=localStorage.getItem('lastCheckedReply');
+if(saved)lastCheckedReply=parseInt(saved);
+}catch(e){}
+function saveLastCheckedReply(){
+try{localStorage.setItem('lastCheckedReply',''+lastCheckedReply)}catch(e){}
+}
 function initAudioNotification(){
 if(!audioNotification){
 try{audioNotification=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
@@ -757,7 +764,8 @@ html+=`<div class="ticket-card">
 if(d.messages&&d.messages.length>1){
 d.messages.slice(1).forEach(m=>{
 const mTime=m.timestamp?new Date(m.timestamp.seconds?m.timestamp.seconds*1000:m.timestamp).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-const isNewReply=checkNew && m.role==='admin' && (!lastCheckedReply || (m.timestamp?.seconds||0) > lastCheckedReply);
+const msgSeconds=m.timestamp?.seconds||0;
+const isNewReply=checkNew && m.role==='admin' && msgSeconds>0 && (!lastCheckedReply || msgSeconds > lastCheckedReply);
 if(isNewReply)newReplies++;
 html+=`<div class="ticket-message ${m.role}" style="${isNewReply?'background:#fef3c7;border-left-color:#f59e0b':''}">
 <div class="role">${m.role==='admin'?'👨‍💼 Админ':'Вы'}${isNewReply?' <span style="color:#f59e0b;font-size:10px">НОВОЕ</span>':''}</div>
@@ -776,13 +784,14 @@ if(t.messages){
 t.messages.forEach(m=>{
 if(m.role==='admin'){
 const msgTime=m.timestamp?.seconds||0;
-if(!lastCheckedReply || msgTime > lastCheckedReply){
+if(msgTime>0 && (!lastCheckedReply || msgTime > lastCheckedReply)){
 lastCheckedReply=msgTime;
 }
 }
 });
 }
 });
+saveLastCheckedReply();
 
 if(newReplies>0){
 unreadTicketReplies+=newReplies;
@@ -877,7 +886,6 @@ if(totalPerDay===0)return;
 const daysLeft=Math.floor(band.remaining/totalPerDay);
 const thresholdDays=DELIVERY_LAG_DAYS+1;
 if(band.remaining<LOW_STOCK_THRESHOLD)alerts.push({type:'stock',category:'stock',icon:'📦',title:'Мало тяг: '+band.name,text:`Осталось ${band.remaining} шт, хватит на ${daysLeft} дн.`,time:new Date()});
-if(daysLeft<thresholdDays)alerts.push({type:'order',category:'stock',icon:'🚨',title:'Срочно заказать: '+band.name,text:`Хватит на ${daysLeft} дн. Доставка ${DELIVERY_LAG_DAYS} дн.`,time:new Date()});
 });
 return alerts;
 }
