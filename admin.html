@@ -195,12 +195,12 @@ if(!text){showToast('Введите ответ',true);return}
 try{
 const ticket=allTickets.find(t=>t.id===ticketId);
 const messages=ticket.messages||[];
-messages.push({role:'admin',text:text,timestamp:firebase.firestore.FieldValue.serverTimestamp()});
+messages.push({role:'admin',text:text,timestamp:new Date()});
 await db.collection('tickets').doc(ticketId).update({
 messages:messages,
 adminReply:text,
-adminReplyAt:firebase.firestore.FieldValue.serverTimestamp(),
-lastAdminReply:firebase.firestore.FieldValue.serverTimestamp()
+adminReplyAt:new Date(),
+lastAdminReply:new Date()
 });
 showToast('✓ Ответ отправлен');
 loadTickets();loadStats();
