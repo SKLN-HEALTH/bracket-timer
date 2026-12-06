@@ -1954,6 +1954,7 @@ if(Date.now()-dismissedAt>60000)triggerAlarm(group);
 
 // ============ ЗАПУСК ============
 checkAuth();
+startTicketPolling();  
 loadReadAlerts();
 setTimeout(async()=>{
 await loadState();
