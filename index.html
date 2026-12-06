@@ -672,11 +672,19 @@ async function loadTickets(){
 if(!firebaseReady||!auth.currentUser){document.getElementById('ticketsList').innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Нет подключения</div>';return}
 const container=document.getElementById('ticketsList');
 try{
-const snap=await db.collection('tickets').where('userId','==',auth.currentUser.uid).orderBy('createdAt','desc').get();
+// Убираем orderBy из запроса — Firestore не требует индекс
+const snap=await db.collection('tickets').where('userId','==',auth.currentUser.uid).get();
 if(snap.empty){container.innerHTML='<div class="empty-state"><div class="empty-state-icon">📭</div><div>Нет тикетов</div></div>';return}
+// Сортируем на клиенте
+const tickets=[];
+snap.forEach(doc=>tickets.push({id:doc.id,...doc.data()}));
+tickets.sort((a,b)=>{
+const timeA=a.createdAt?.seconds||0;
+const timeB=b.createdAt?.seconds||0;
+return timeB-timeA;
+});
 let html='';
-snap.forEach(doc=>{
-const d=doc.data();
+tickets.forEach(d=>{
 const time=d.createdAt?new Date(d.createdAt.seconds*1000).toLocaleString('ru-RU'):'—';
 const typeLabels={question:'❓ Вопрос',problem:'⚠️ Проблема',request:'📝 Запрос'};
 const statusLabels={open:'Открыт',resolved:'Решён',closed:'Закрыт'};
@@ -703,7 +711,9 @@ html+=`<div class="ticket-message ${m.role}">
 html+=`</div>`;
 });
 container.innerHTML=html;
-}catch(e){container.innerHTML='<div style="text-align:center;padding:20px;color:var(--danger);font-size:13px">Ошибка загрузки</div>'}
+}catch(e){
+console.error('Tickets load error:',e);
+container.innerHTML='<div style="text-align:center;padding:20px;color:var(--danger);font-size:13px">Ошибка: '+e.message+'</div>'}
 }
 function switchAccountTab(tab){
 document.querySelectorAll('.account-tab').forEach(t=>t.classList.remove('active'));
