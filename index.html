@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -85,14 +86,14 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 
 .constructor-wrap{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border-radius:14px;padding:12px;margin-bottom:12px}
 .constructor-svg-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.constructor-svg{width:100%;min-width:540px;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.constructor-svg{width:100%;min-width:580px;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
 .tooth-hit{cursor:pointer;fill:transparent;pointer-events:all}
 .tooth-point{pointer-events:none;transition:fill .15s, stroke .15s}
 .scheme-list{margin-top:10px;max-height:220px;overflow-y:auto}
-.scheme-item{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#fff;border-radius:8px;margin-bottom:4px;font-size:11px}
+.scheme-item{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#fff;border-radius:8px;margin-bottom:4px;font-size:11px;border-left:4px solid var(--primary)}
 .scheme-item-row{display:flex;align-items:center;gap:6px}
 .scheme-item .name-input{flex:1;background:none;border:none;font-size:12px;font-weight:600;color:var(--text);padding:2px 4px;font-family:inherit;min-width:0}
-.scheme-item .band-select{padding:3px 6px;border:1px solid var(--border);border-radius:6px;font-size:10px;background:var(--card);font-family:inherit;max-width:110px}
+.scheme-item .band-select{padding:4px 8px;border:1px solid var(--border);border-radius:6px;font-size:10px;background:var(--card);font-family:inherit;max-width:130px;font-weight:600}
 .scheme-item .points{display:flex;gap:2px;flex-wrap:wrap;align-items:center;flex:1}
 .scheme-item .point{background:var(--bg);padding:1px 5px;border-radius:3px;font-weight:600;color:var(--primary);font-size:9px}
 .scheme-item .arrow{color:var(--muted);font-size:9px}
@@ -170,8 +171,13 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .constructor-info .count{font-weight:700;color:var(--primary);font-size:16px}
 .constructor-controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 
+.band-indicator{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#fff;border-radius:8px;font-size:11px;font-weight:600;margin-left:8px;border:1px solid var(--border)}
+.band-indicator-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+
 .autosave-indicator{display:inline-block;font-size:10px;color:var(--success);margin-left:8px;opacity:0;transition:opacity .3s}
 .autosave-indicator.show{opacity:1}
+
+.loop-hint{font-size:11px;color:var(--primary);background:#e0f2fe;padding:6px 10px;border-radius:8px;margin-top:8px;text-align:center}
 
 @media(max-width:380px){
 .timer-value{font-size:20px}
@@ -226,15 +232,15 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <select class="form-select" id="constructorGroup" onchange="onGroupChange()"></select>
 </div>
 <div class="form-group">
-<label class="form-label">Вид тяг для новых схем</label>
+<label class="form-label">Вид тяг для новых схем <span class="band-indicator" id="bandIndicator"></span></label>
 <select class="form-select" id="constructorBand" onchange="onConstructorBandChange()"></select>
 </div>
 <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.4">
-Кликайте по точкам зубов последовательно — каждая цепочка из 2-6 точек = 1 тяга. Нажмите <b>"✓ Завершить тягу"</b> когда закончите нить.
+Кликайте по зубам последовательно — тяга это <b>круглая резинка</b>. При нажатии <b>"✓ Завершить тягу"</b> все точки соединятся в замкнутый контур.
 </div>
 <div class="constructor-wrap">
 <div class="constructor-svg-wrap">
-<svg id="constructorSvg" class="constructor-svg" viewBox="0 0 540 320"></svg>
+<svg id="constructorSvg" class="constructor-svg" viewBox="0 0 600 340"></svg>
 </div>
 <div class="sym-toggle">
 <div class="switch" id="symSwitch" onclick="toggleSymmetry()"></div>
@@ -246,9 +252,10 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 </div>
 <div class="constructor-controls">
 <button class="btn btn-secondary btn-sm" onclick="undoPoint()">↶ Отмена точки</button>
-<button class="btn btn-success btn-sm" onclick="finishPath()">✓ Завершить тягу</button>
+<button class="btn btn-success btn-sm" onclick="finishPath()">✓ Завершить тягу (замкнуть)</button>
 <button class="btn btn-danger btn-sm" onclick="clearCurrentPath()">✕ Сброс</button>
 </div>
+<div class="loop-hint" id="loopHint" style="display:none">🔵 Тяга будет замкнута: последняя точка → первая</div>
 <div class="scheme-list" id="schemeList"></div>
 </div>
 </div>
@@ -368,23 +375,34 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY='braces_bands_v4';
+const STORAGE_KEY='braces_bands_v5';
 const COLORS=['#f472b6','#a855f7','#0ea5e9','#10b981','#f59e0b','#ef4444','#6366f1','#14b8a6','#ffffff'];
 const DELIVERY_LAG_DAYS=3;
 const LOW_STOCK_THRESHOLD=200;
 
+// 32 зуба по универсальной нумерации (как на схеме)
+// Верх: 1-16 (1=правый дальний моляр, 16=левый дальний моляр)
+// Низ: 17-32 (17=левый дальний моляр, 32=правый дальний моляр)
 const TEETH=[];
 const TEETH_MAP={};
 (function buildTeeth(){
-  const xStart=30,xEnd=510;
-  const xStep=(xEnd-xStart)/17;
-  const upperY=90,lowerY=230;
-  for(let i=1;i<=18;i++){
-    const idU='U'+i, idL='L'+i;
-    const toothU={id:idU,x:xStart+(i-1)*xStep,y:upperY,jaw:'upper',index:i};
-    const toothL={id:idL,x:xStart+(i-1)*xStep,y:lowerY,jaw:'lower',index:i};
-    TEETH.push(toothU); TEETH.push(toothL);
-    TEETH_MAP[idU]=toothU; TEETH_MAP[idL]=toothL;
+  const xStart=35,xEnd=565;
+  const xStep=(xEnd-xStart)/15;
+  const upperY=100,lowerY=240;
+  // Верх: 1..16 слева направо (как на картинке)
+  for(let i=1;i<=16;i++){
+    const id=''+i;
+    const tooth={id,x:xStart+(i-1)*xStep,y:upperY,jaw:'upper',number:i};
+    TEETH.push(tooth);
+    TEETH_MAP[id]=tooth;
+  }
+  // Низ: 32..17 слева направо (как на картинке)
+  for(let i=0;i<16;i++){
+    const number=32-i;
+    const id=''+number;
+    const tooth={id,x:xStart+i*xStep,y:lowerY,jaw:'lower',number:number};
+    TEETH.push(tooth);
+    TEETH_MAP[id]=tooth;
   }
 })();
 
@@ -407,7 +425,6 @@ let activeAlarmGroupId=null;
 let currentCheatTab='active';
 let saveDebounce=null;
 
-// ============ ЗАГРУЗКА/СОХРАНЕНИЕ ============
 function loadState(){
   try{
     const saved=localStorage.getItem(STORAGE_KEY);
@@ -419,7 +436,6 @@ function loadState(){
       if(!state.history)state.history=[];
       if(!state.dismissedAlarms)state.dismissedAlarms={};
       if(!state.archive)state.archive=[];
-      // Миграция: переносим bandId с уровня группы в схемы
       migrateData();
     }else{
       const today=new Date();
@@ -434,12 +450,12 @@ function loadState(){
         ],
         groups:[
           {id:'g1',name:'Класс II',periodHours:12,schemes:[
-            {id:'s1',name:'Класс II Л',bandId:'b1',points:['U6','U5','L5','L6']},
-            {id:'s2',name:'Класс II П',bandId:'b1',points:['U13','U14','L14','L13']}
+            {id:'s1',name:'Класс II Л',bandId:'b1',points:['3','4','29','28']},
+            {id:'s2',name:'Класс II П',bandId:'b1',points:['14','13','19','20']}
           ]},
           {id:'g2',name:'Вертикальные',periodHours:24,schemes:[
-            {id:'s3',name:'Вертикаль Л',bandId:'b2',points:['U5','L5']},
-            {id:'s4',name:'Вертикаль П',bandId:'b2',points:['U14','L14']}
+            {id:'s3',name:'Вертикаль Л',bandId:'b2',points:['4','29']},
+            {id:'s4',name:'Вертикаль П',bandId:'b2',points:['13','19']}
           ]}
         ]
       };
@@ -474,10 +490,8 @@ function debouncedSave(){
 
 function formatDateISO(d){return d.toISOString().split('T')[0]}
 
-// ============ УТИЛИТЫ ГРУПП ============
 function getGroupQuantity(group){return(group.schemes||[]).length}
 
-// Возвращает {bandId: количество схем этого вида}
 function getGroupBandUsage(group){
   const usage={};
   (group.schemes||[]).forEach(s=>{
@@ -496,7 +510,6 @@ function getBandName(bandId){
   return band?.name||'—';
 }
 
-// ============ ВКЛАДКИ ============
 function switchTab(tab){
   document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
@@ -511,7 +524,6 @@ function switchTab(tab){
   document.querySelector('main').scrollTop=0;
 }
 
-// ============ ГЛАВНАЯ ============
 function renderHome(){
   const start=state.settings.startDate?new Date(state.settings.startDate):null;
   const end=state.settings.endDate?new Date(state.settings.endDate+'T23:59:59'):null;
@@ -658,7 +670,6 @@ function markGroupReplaced(groupId){
   const totalQty=Object.values(usage).reduce((a,b)=>a+b,0);
   if(totalQty===0){showToast('⚠ Сначала настройте схемы в конструкторе');return}
   
-  // Проверка остатков
   for(const [bandId,qty] of Object.entries(usage)){
     const band=state.settings.bands.find(b=>b.id===bandId);
     if(!band){showToast('⚠ Не указан вид тяг для некоторых схем');return}
@@ -669,7 +680,6 @@ function markGroupReplaced(groupId){
   const next=new Date(now.getTime()+group.periodHours*3600000);
   state.timers[groupId]={startTime:now.toISOString(),nextChangeTime:next.toISOString()};
   
-  // Списываем по видам
   for(const [bandId,qty] of Object.entries(usage)){
     state.settings.bands.find(b=>b.id===bandId).remaining-=qty;
   }
@@ -680,7 +690,6 @@ function markGroupReplaced(groupId){
   showToast(`✓ Заменено ${totalQty} шт`);
 }
 
-// ============ АЛАРМ ============
 function triggerAlarm(group){
   activeAlarmGroupId=group.id;
   document.getElementById('alarmTitle').textContent='Пора менять тяги!';
@@ -761,7 +770,6 @@ function applyManualTime(){
   saveState();closeTimeModal();renderHome();showToast('⏱ Время установлено');
 }
 
-// ============ КАЛЕНДАРЬ ============
 function changeMonth(delta){
   calendarDate.setMonth(calendarDate.getMonth()+delta);
   renderCalendar();
@@ -778,7 +786,6 @@ function renderCalendar(){
   const daysInMonth=lastDay.getDate();
   const today=new Date();today.setHours(0,0,0,0);
 
-  // Расход по bandId в день
   const bandPerDay={};
   state.settings.groups.forEach(group=>{
     const usage=getGroupBandUsage(group);
@@ -881,7 +888,6 @@ function renderForecast(){
   }).join('');
 }
 
-// ============ СКЛАД ============
 function renderStock(){
   const list=document.getElementById('stockList');
   if(state.settings.bands.length===0){
@@ -963,7 +969,6 @@ function renderStock(){
   }).join('');
 }
 
-// ============ КОНСТРУКТОР ============
 function renderConstructorPage(){
   const groupSelect=document.getElementById('constructorGroup');
   const bandSelect=document.getElementById('constructorBand');
@@ -973,6 +978,7 @@ function renderConstructorPage(){
     bandSelect.innerHTML='<option value="">—</option>';
     renderConstructorSvg();
     document.getElementById('schemeList').innerHTML='';
+    updateBandIndicator();
     return;
   }
   
@@ -982,7 +988,6 @@ function renderConstructorPage(){
     groupSelect.value=currentGroupVal;
   }
   
-  // Band select
   if(state.settings.bands.length===0){
     bandSelect.innerHTML='<option value="">Сначала добавьте вид тяг</option>';
   }else{
@@ -996,6 +1001,7 @@ function renderConstructorPage(){
   renderConstructorSvg();
   renderSchemeList();
   updateConstructorInfo();
+  updateBandIndicator();
 }
 
 function onGroupChange(){
@@ -1007,65 +1013,82 @@ function onGroupChange(){
 
 function onConstructorBandChange(){
   constructorBandId=document.getElementById('constructorBand').value;
+  updateBandIndicator();
+  renderConstructorSvg();
+}
+
+function updateBandIndicator(){
+  const indicator=document.getElementById('bandIndicator');
+  if(!constructorBandId||state.settings.bands.length===0){
+    indicator.innerHTML='';
+    return;
+  }
+  const color=getBandColor(constructorBandId);
+  const isWhite=color==='#ffffff';
+  indicator.innerHTML=`
+    <div class="band-indicator-dot" style="background:${color};${isWhite?'border:1px solid #cbd5e1':''}"></div>
+    <span>${escapeHtml(getBandName(constructorBandId))}</span>
+  `;
 }
 
 function renderConstructorSvg(){
   const svg=document.getElementById('constructorSvg');
   const groupId=document.getElementById('constructorGroup').value;
   const group=state.settings.groups.find(g=>g.id===groupId);
+  const W=600,H=340;
   
   let html=`
     <defs>
-      <linearGradient id="jawGrad" x1="0" y1="0" x2="0" y2="1">
+      <linearGradient id="gumGrad" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#fecaca"/>
         <stop offset="1" stop-color="#fca5a5"/>
       </linearGradient>
     </defs>
-    <rect width="540" height="320" fill="#f8fafc" rx="8"/>
-    <path d="M 20 70 Q 270 30 520 70 L 520 110 Q 270 80 20 110 Z" fill="url(#jawGrad)" stroke="#991b1b" stroke-width="1.5" opacity="0.6"/>
-    <path d="M 20 210 Q 270 250 520 210 L 520 250 Q 270 280 20 250 Z" fill="url(#jawGrad)" stroke="#991b1b" stroke-width="1.5" opacity="0.6"/>
-    <text x="270" y="20" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b" font-family="sans-serif">ВЕРХНЯЯ ЧЕЛЮСТЬ</text>
-    <text x="270" y="310" text-anchor="middle" font-size="11" font-weight="700" fill="#991b1b" font-family="sans-serif">НИЖНЯЯ ЧЕЛЮСТЬ</text>
-    <text x="8" y="160" font-size="10" fill="#64748b" font-family="sans-serif">Л</text>
-    <text x="525" y="160" font-size="10" fill="#64748b" font-family="sans-serif">П</text>
+    <rect width="${W}" height="${H}" fill="#f8fafc" rx="8"/>
+    <text x="${W/2}" y="18" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b" font-family="sans-serif">ВЕРХНЯЯ ЧЕЛЮСТЬ (1–16)</text>
+    <text x="${W/2}" y="${H-8}" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b" font-family="sans-serif">НИЖНЯЯ ЧЕЛЮСТЬ (17–32)</text>
+    <text x="8" y="175" font-size="10" fill="#64748b" font-family="sans-serif">Правая</text>
+    <text x="540" y="175" font-size="10" fill="#64748b" font-family="sans-serif">Левая</text>
   `;
 
+  // Десны
+  html+=`<path d="M 20 80 Q ${W/2} 50 ${W-20} 80 L ${W-20} 115 Q ${W/2} 90 20 115 Z" fill="url(#gumGrad)" stroke="#991b1b" stroke-width="1.5" opacity="0.5"/>`;
+  html+=`<path d="M 20 225 Q ${W/2} 250 ${W-20} 225 L ${W-20} 260 Q ${W/2} 275 20 260 Z" fill="url(#gumGrad)" stroke="#991b1b" stroke-width="1.5" opacity="0.5"/>`;
+
   if(!group){
-    svg.innerHTML=html+`<text x="270" y="160" text-anchor="middle" font-size="13" fill="#64748b" font-family="sans-serif">Выберите группу</text>`;
+    svg.innerHTML=html+`<text x="${W/2}" y="${H/2}" text-anchor="middle" font-size="13" fill="#64748b" font-family="sans-serif">Выберите группу</text>`;
     return;
   }
 
-  // Сохранённые схемы — рисуем линии цветом их band
-  (group.schemes||[]).forEach(scheme=>{
-    if(scheme.points.length<2)return;
-    const color=getBandColor(scheme.bandId);
-    for(let i=0;i<scheme.points.length-1;i++){
-      const p1=TEETH_MAP[scheme.points[i]];
-      const p2=TEETH_MAP[scheme.points[i+1]];
+  const drawScheme=(points,color,opacity,dash)=>{
+    if(points.length<2)return;
+    const isWhite=color==='#ffffff';
+    // Замкнутый контур: последняя точка → первая
+    const closed=[...points,points[0]];
+    for(let i=0;i<closed.length-1;i++){
+      const p1=TEETH_MAP[closed[i]];
+      const p2=TEETH_MAP[closed[i+1]];
       if(p1&&p2){
-        html+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>`;
-        if(color==='#ffffff'){
-          html+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" opacity="0.6"/>`;
+        html+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linecap="round" opacity="${opacity}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;
+        if(isWhite){
+          html+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" opacity="${opacity*0.6}" ${dash?'stroke-dasharray="'+dash+'"':''}/>`;
         }
       }
     }
+  };
+
+  // Сохранённые схемы
+  (group.schemes||[]).forEach(scheme=>{
+    drawScheme(scheme.points,getBandColor(scheme.bandId),0.85,'');
   });
 
-  // Текущая цепочка
+  // Текущая цепочка (пока не замкнута — пунктир)
   const currentColor=getBandColor(constructorBandId);
   if(currentPath.length>0){
-    for(let i=0;i<currentPath.length-1;i++){
-      const p1=TEETH_MAP[currentPath[i]];
-      const p2=TEETH_MAP[currentPath[i+1]];
-      if(p1&&p2){
-        html+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="${currentColor}" stroke-width="3" stroke-linecap="round" stroke-dasharray="6,4"/>`;
-        if(currentColor==='#ffffff'){
-          html+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round" stroke-dasharray="6,4"/>`;
-        }
-      }
-    }
+    drawScheme(currentPath,currentColor,0.9,'6,4');
   }
 
+  // Точки зубов
   const usedPoints=new Set();
   (group.schemes||[]).forEach(s=>s.points.forEach(p=>usedPoints.add(p)));
 
@@ -1074,16 +1097,16 @@ function renderConstructorSvg(){
     const isUsed=usedPoints.has(tooth.id);
     const fill=isInCurrentPath?'#f59e0b':isUsed?'#10b981':'#ffffff';
     const stroke=isInCurrentPath?'#b45309':isUsed?'#047857':'#64748b';
-    const r=isInCurrentPath?10:8;
+    const r=isInCurrentPath?11:9;
     html+=`<circle class="tooth-point" cx="${tooth.x}" cy="${tooth.y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
-    if(tooth.index===1||tooth.index===9||tooth.index===18){
-      const yOff=tooth.jaw==='upper'?-16:22;
-      html+=`<text x="${tooth.x}" y="${tooth.y+yOff}" text-anchor="middle" font-size="9" fill="#64748b" font-family="sans-serif" pointer-events="none">${tooth.index}</text>`;
-    }
+    // Номер зуба
+    const yOff=tooth.jaw==='upper'?-18:24;
+    html+=`<text x="${tooth.x}" y="${tooth.y+yOff}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b" font-family="sans-serif" pointer-events="none">${tooth.number}</text>`;
   });
 
+  // Hit-areas
   TEETH.forEach(tooth=>{
-    html+=`<circle class="tooth-hit" cx="${tooth.x}" cy="${tooth.y}" r="16" data-key="${tooth.id}"/>`;
+    html+=`<circle class="tooth-hit" cx="${tooth.x}" cy="${tooth.y}" r="18" data-key="${tooth.id}"/>`;
   });
 
   svg.innerHTML=html;
@@ -1114,8 +1137,14 @@ function handlePointClick(key){
 
   if(constructorSymmetric){
     const tooth=TEETH_MAP[key];
-    const mirrorIdx=19-tooth.index;
-    const mirrorKey=(tooth.jaw==='upper'?'U':'L')+mirrorIdx;
+    // Зеркало: 1↔16, 2↔15, ... (верх); 17↔32, 18↔31, ... (низ)
+    let mirrorNumber;
+    if(tooth.jaw==='upper'){
+      mirrorNumber=17-tooth.number;
+    }else{
+      mirrorNumber=49-tooth.number;
+    }
+    const mirrorKey=''+mirrorNumber;
     if(!currentPath.includes(mirrorKey)&&mirrorKey!==key&&currentPath.length<6){
       currentPath.push(mirrorKey);
     }
@@ -1123,6 +1152,17 @@ function handlePointClick(key){
 
   renderConstructorSvg();
   updateConstructorInfo();
+  updateLoopHint();
+}
+
+function updateLoopHint(){
+  const hint=document.getElementById('loopHint');
+  if(currentPath.length>=2){
+    hint.style.display='block';
+    hint.textContent=`🔵 Тяга будет замкнута: зуб ${currentPath[currentPath.length-1]} → зуб ${currentPath[0]}`;
+  }else{
+    hint.style.display='none';
+  }
 }
 
 function undoPoint(){
@@ -1134,12 +1174,14 @@ function undoPoint(){
   }
   renderConstructorSvg();
   updateConstructorInfo();
+  updateLoopHint();
 }
 
 function clearCurrentPath(){
   currentPath=[];
   renderConstructorSvg();
   updateConstructorInfo();
+  updateLoopHint();
 }
 
 function finishPath(){
@@ -1158,7 +1200,8 @@ function finishPath(){
   renderConstructorSvg();
   renderSchemeList();
   updateConstructorInfo();
-  showToast('✓ Тяга добавлена');
+  updateLoopHint();
+  showToast('✓ Тяга замкнута и добавлена');
 }
 
 function updateSchemeName(idx,name){
@@ -1177,6 +1220,7 @@ function updateSchemeBand(idx,bandId){
     group.schemes[idx].bandId=bandId;
     saveState();
     renderConstructorSvg();
+    renderSchemeList();
   }
 }
 
@@ -1212,21 +1256,25 @@ function renderSchemeList(){
     list.innerHTML='<div style="text-align:center;padding:10px;color:var(--muted);font-size:12px">Нет сохранённых схем</div>';
     return;
   }
-  const bandOptions=state.settings.bands.map(b=>`<option value="${b.id}">${escapeHtml(b.name)}</option>`).join('');
-  list.innerHTML=group.schemes.map((s,i)=>`
-    <div class="scheme-item">
-      <div class="scheme-item-row">
-        <input type="text" class="name-input" value="${escapeHtml(s.name||'Схема '+(i+1))}" oninput="updateSchemeName(${i},this.value)">
-        <select class="band-select" onchange="updateSchemeBand(${i},this.value)">
-          ${state.settings.bands.map(b=>`<option value="${b.id}" ${b.id===s.bandId?'selected':''}>${escapeHtml(b.name)}</option>`).join('')}
-        </select>
-        <button class="remove" onclick="removeScheme(${i})">×</button>
+  list.innerHTML=group.schemes.map((s,i)=>{
+    const color=getBandColor(s.bandId);
+    const isWhite=color==='#ffffff';
+    return`
+      <div class="scheme-item" style="border-left-color:${color};${isWhite?'border-left-color:#94a3b8':''}">
+        <div class="scheme-item-row">
+          <input type="text" class="name-input" value="${escapeHtml(s.name||'Схема '+(i+1))}" oninput="updateSchemeName(${i},this.value)">
+          <select class="band-select" onchange="updateSchemeBand(${i},this.value)" style="border-left:3px solid ${color};${isWhite?'border-left-color:#94a3b8':''}">
+            ${state.settings.bands.map(b=>`<option value="${b.id}" ${b.id===s.bandId?'selected':''}>${escapeHtml(b.name)}</option>`).join('')}
+          </select>
+          <button class="remove" onclick="removeScheme(${i})">×</button>
+        </div>
+        <div class="points">
+          ${s.points.map((p,j)=>`<span class="point">${p}</span>${j<s.points.length-1?'<span class="arrow">→</span>':''}`).join('')}
+          ${s.points.length>1?`<span class="arrow">→</span><span class="point" style="background:#e0f2fe">${s.points[0]}</span>`:''}
+        </div>
       </div>
-      <div class="points">
-        ${s.points.map((p,j)=>`<span class="point">${p}</span>${j<s.points.length-1?'<span class="arrow">→</span>':''}`).join('')}
-      </div>
-    </div>
-  `).join('');
+    `;
+  }).join('');
 }
 
 function switchCheatTab(tab){
@@ -1260,6 +1308,7 @@ function renderCheat(){
             <div class="cheat-meta">Группа: ${escapeHtml(group.name)} · Период: ${group.periodHours}ч · Вид: ${escapeHtml(getBandName(scheme.bandId))}</div>
             <div class="cheat-points">
               ${scheme.points.map(p=>`<span class="cheat-point">${p}</span>`).join('')}
+              ${scheme.points.length>1?`<span class="cheat-point" style="background:#e0f2fe">→ ${scheme.points[0]} (замыкание)</span>`:''}
             </div>
             <div class="cheat-actions">
               <button class="btn btn-secondary btn-sm" onclick="archiveScheme('${group.id}','${scheme.id}')">📦 В архив</button>
@@ -1296,14 +1345,16 @@ function renderCheat(){
 
 function renderSchemeSvg(points,color){
   const isWhite=color==='#ffffff';
-  let svg=`<svg viewBox="0 0 540 320" xmlns="http://www.w3.org/2000/svg">
-    <rect width="540" height="320" fill="#f0f9ff" rx="8"/>
-    <path d="M 20 70 Q 270 30 520 70 L 520 110 Q 270 80 20 110 Z" fill="#fecaca" stroke="#991b1b" stroke-width="1.5" opacity="0.6"/>
-    <path d="M 20 210 Q 270 250 520 210 L 520 250 Q 270 280 20 250 Z" fill="#fecaca" stroke="#991b1b" stroke-width="1.5" opacity="0.6"/>`;
+  const W=600,H=340;
+  let svg=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    <rect width="${W}" height="${H}" fill="#f0f9ff" rx="8"/>
+    <path d="M 20 80 Q ${W/2} 50 ${W-20} 80 L ${W-20} 115 Q ${W/2} 90 20 115 Z" fill="#fecaca" stroke="#991b1b" stroke-width="1.5" opacity="0.5"/>
+    <path d="M 20 225 Q ${W/2} 250 ${W-20} 225 L ${W-20} 260 Q ${W/2} 275 20 260 Z" fill="#fecaca" stroke="#991b1b" stroke-width="1.5" opacity="0.5"/>`;
   if(points.length>=2){
-    for(let i=0;i<points.length-1;i++){
-      const p1=TEETH_MAP[points[i]];
-      const p2=TEETH_MAP[points[i+1]];
+    const closed=[...points,points[0]];
+    for(let i=0;i<closed.length-1;i++){
+      const p1=TEETH_MAP[closed[i]];
+      const p2=TEETH_MAP[closed[i+1]];
       if(p1&&p2){
         svg+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round"/>`;
         if(isWhite)svg+=`<path d="M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}" fill="none" stroke="#94a3b8" stroke-width="1" stroke-linecap="round"/>`;
@@ -1314,7 +1365,9 @@ function renderSchemeSvg(points,color){
     const isActive=points.includes(tooth.id);
     const fill=isActive?color:'#ffffff';
     const stroke=isActive?(isWhite?'#64748b':'#000'):'#94a3b8';
-    svg+=`<circle cx="${tooth.x}" cy="${tooth.y}" r="6" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+    svg+=`<circle cx="${tooth.x}" cy="${tooth.y}" r="7" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>`;
+    const yOff=tooth.jaw==='upper'?-16:22;
+    svg+=`<text x="${tooth.x}" y="${tooth.y+yOff}" text-anchor="middle" font-size="9" font-weight="700" fill="#1e293b" font-family="sans-serif">${tooth.number}</text>`;
   });
   svg+=`</svg>`;
   return svg;
@@ -1340,7 +1393,6 @@ function deleteArchived(idx){
   renderCheat();
 }
 
-// ============ НАСТРОЙКИ (с автосохранением) ============
 function renderSettings(){
   document.getElementById('startDate').value=state.settings.startDate||'';
   document.getElementById('endDate').value=state.settings.endDate||'';
@@ -1414,7 +1466,7 @@ function renderSettings(){
         <div style="margin-top:10px">
           <label class="form-label">Цвет</label>
           <div class="color-picker">
-            ${COLORS.map(c=>`<div class="color-option ${c===band.color?'selected':''}" style="background:${c};${c==='#ffffff'?'':''}" onclick="selectColor('${band.id}','${c}')"></div>`).join('')}
+            ${COLORS.map(c=>`<div class="color-option ${c===band.color?'selected':''}" style="background:${c};${c==='#ffffff'?'border:1px solid #cbd5e1':''}" onclick="selectColor('${band.id}','${c}')"></div>`).join('')}
           </div>
         </div>
       </div>
@@ -1440,7 +1492,6 @@ function autoSaveBand(bandId,field,value){
   }
   debouncedSave();
   
-  // Обновляем только pack-info, не весь интерфейс
   if(['packSize','packCost','totalPacks'].includes(field)){
     const info=document.getElementById('pack-info-'+bandId);
     if(info){
@@ -1564,13 +1615,9 @@ function showToast(msg){
   t._timer=setTimeout(()=>t.classList.remove('show'),2200);
 }
 
-// ============ ТИК ============
 function tick(){
-  // Перерисовываем только главную, если она активна
   const activeTab=document.querySelector('.tab-content.active');
   if(activeTab&&activeTab.id==='tab-home')renderHome();
-  
-  // Проверка алармов
   state.settings.groups.forEach(group=>{
     const timer=state.timers[group.id];
     if(timer&&timer.nextChangeTime){
@@ -1583,7 +1630,6 @@ function tick(){
   });
 }
 
-// ============ ИНИЦИАЛИЗАЦИЯ ============
 loadState();
 renderHome();
 setInterval(tick,1000);
@@ -1596,3 +1642,4 @@ document.addEventListener('click',()=>{if(!audioCtx){try{audioCtx=new(window.Aud
 </script>
 </body>
 </html>
+```
