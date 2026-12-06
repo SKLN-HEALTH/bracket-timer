@@ -635,8 +635,60 @@ else showToast('Ошибка: '+err.message);
 }
 }
 
-// ============ ТИКЕТЫ ============
+// ============ ТИКЕТЫ + УВЕДОМЛЕНИЯ ============
 let currentTicketType='question';
+let lastCheckedReply=null;
+let audioNotification=null;
+let unreadTicketReplies=0;
+let ticketPollingInterval=null;
+
+function initAudioNotification(){
+if(!audioNotification){
+try{audioNotification=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}
+}
+if(audioNotification&&audioNotification.state==='suspended'){
+audioNotification.resume().catch(()=>{});
+}
+}
+
+function playNotificationSound(){
+initAudioNotification();
+if(!audioNotification)return;
+try{
+const now=audioNotification.currentTime;
+[0,0.15,0.3].forEach((delay,i)=>{
+const osc=audioNotification.createOscillator();
+const gain=audioNotification.createGain();
+osc.connect(gain);
+gain.connect(audioNotification.destination);
+osc.type='sine';
+osc.frequency.value=880+i*220;
+gain.gain.setValueAtTime(0.2,now+delay);
+gain.gain.exponentialRampToValueAtTime(0.01,now+delay+0.3);
+osc.start(now+delay);
+osc.stop(now+delay+0.3);
+});
+}catch(e){}
+}
+
+function sendSystemNotification(title,body){
+if('Notification' in window && Notification.permission==='granted'){
+try{
+const n=new Notification(title,{body,icon:'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y="80" font-size="80">🦷</text></svg>',tag:'ticket-'+Date.now()});
+n.onclick=()=>{window.focus();n.close();switchTab('account');switchAccountTab('tickets')};
+setTimeout(()=>n.close(),8000);
+}catch(e){}
+}
+}
+
+function requestNotificationPermission(){
+if('Notification' in window && Notification.permission==='default'){
+Notification.requestPermission().then(p=>{
+if(p==='granted')showToast('🔔 Уведомления включены');
+});
+}
+}
+
 function openTicketModal(type){
 currentTicketType=type;
 const titles={question:'❓ Вопрос',problem:'⚠️ Проблема',request:'📝 Запрос'};
@@ -646,6 +698,7 @@ document.getElementById('ticketDescription').value='';
 document.getElementById('ticketModal').classList.add('show');
 }
 function closeTicketModal(){document.getElementById('ticketModal').classList.remove('show')}
+
 async function sendTicket(){
 const subject=document.getElementById('ticketSubject').value.trim();
 const description=document.getElementById('ticketDescription').value.trim();
@@ -668,8 +721,12 @@ closeTicketModal();
 loadTickets();
 }catch(e){showToast('Ошибка: '+e.message)}
 }
-async function loadTickets(){
-if(!firebaseReady||!auth.currentUser){document.getElementById('ticketsList').innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Нет подключения</div>';return}
+
+async function loadTickets(checkNew=false){
+if(!firebaseReady||!auth.currentUser){
+document.getElementById('ticketsList').innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Нет подключения</div>';
+return;
+}
 const container=document.getElementById('ticketsList');
 try{
 const snap=await db.collection('tickets').where('userId','==',auth.currentUser.uid).get();
@@ -682,6 +739,7 @@ const timeB=b.createdAt?.seconds||0;
 return timeB-timeA;
 });
 let html='';
+let newReplies=0;
 tickets.forEach(d=>{
 const time=d.createdAt?new Date(d.createdAt.seconds*1000).toLocaleString('ru-RU'):'—';
 const typeLabels={question:'❓ Вопрос',problem:'⚠️ Проблема',request:'📝 Запрос'};
@@ -699,8 +757,10 @@ html+=`<div class="ticket-card">
 if(d.messages&&d.messages.length>1){
 d.messages.slice(1).forEach(m=>{
 const mTime=m.timestamp?new Date(m.timestamp.seconds?m.timestamp.seconds*1000:m.timestamp).toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-html+=`<div class="ticket-message ${m.role}">
-<div class="role">${m.role==='admin'?'👨‍💼 Админ':'Вы'}</div>
+const isNewReply=checkNew && m.role==='admin' && (!lastCheckedReply || (m.timestamp?.seconds||0) > lastCheckedReply);
+if(isNewReply)newReplies++;
+html+=`<div class="ticket-message ${m.role}" style="${isNewReply?'background:#fef3c7;border-left-color:#f59e0b':''}">
+<div class="role">${m.role==='admin'?'👨‍💼 Админ':'Вы'}${isNewReply?' <span style="color:#f59e0b;font-size:10px">НОВОЕ</span>':''}</div>
 <div>${escapeHtml(m.text||'')}</div>
 <div class="meta">${mTime}</div>
 </div>`;
@@ -709,17 +769,71 @@ html+=`<div class="ticket-message ${m.role}">
 html+=`</div>`;
 });
 container.innerHTML=html;
+
+if(newReplies>0){
+unreadTicketReplies+=newReplies;
+updateAccountBadge();
+playNotificationSound();
+sendSystemNotification('👨‍💼 Новый ответ админа',`У вас ${newReplies} новых ответов на тикеты`);
+showToast(`👨‍💼 ${newReplies} новых ответов!`);
+tickets.forEach(t=>{
+if(t.messages){
+t.messages.forEach(m=>{
+if(m.role==='admin'){
+const msgTime=m.timestamp?.seconds||0;
+if(!lastCheckedReply || msgTime > lastCheckedReply){
+lastCheckedReply=msgTime;
+}
+}
+});
+}
+});
+}
 }catch(e){
 console.error('Tickets load error:',e);
-container.innerHTML='<div style="text-align:center;padding:20px;color:var(--danger);font-size:13px">Ошибка: '+e.message+'</div>'}
+container.innerHTML='<div style="text-align:center;padding:20px;color:var(--danger);font-size:13px">Ошибка загрузки</div>'
 }
+}
+
+function updateAccountBadge(){
+const tab=document.querySelector('.tab-btn[data-tab="account"]');
+if(!tab)return;
+let badge=tab.querySelector('.badge');
+if(!badge){
+badge=document.createElement('span');
+badge.className='badge';
+badge.style.cssText='position:absolute;top:-4px;right:-4px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--primary)';
+tab.style.position='relative';
+tab.appendChild(badge);
+}
+if(unreadTicketReplies>0){
+badge.textContent=unreadTicketReplies;
+badge.style.display='flex';
+}else{
+badge.style.display='none';
+}
+}
+
 function switchAccountTab(tab){
 document.querySelectorAll('.account-tab').forEach(t=>t.classList.remove('active'));
 document.querySelector(`.account-tab[data-acc="${tab}"]`).classList.add('active');
 document.getElementById('accountProfile').style.display=tab==='profile'?'block':'none';
 document.getElementById('accountTickets').style.display=tab==='tickets'?'block':'none';
 if(tab==='profile')loadLoginHistory();
-if(tab==='tickets')loadTickets();
+if(tab==='tickets'){
+loadTickets(false);
+unreadTicketReplies=0;
+updateAccountBadge();
+}
+}
+
+function startTicketPolling(){
+requestNotificationPermission();
+if(ticketPollingInterval)clearInterval(ticketPollingInterval);
+ticketPollingInterval=setInterval(()=>{
+if(!firebaseReady||!auth.currentUser)return;
+loadTickets(true);
+},30000);
 }
 
 // ============ УВЕДОМЛЕНИЯ С ПРОЧТЕНИЕМ ============
@@ -1954,22 +2068,30 @@ if(Date.now()-dismissedAt>60000)triggerAlarm(group);
 
 // ============ ЗАПУСК ============
 checkAuth();
-startTicketPolling();  
 loadReadAlerts();
 setTimeout(async()=>{
 await loadState();
 renderHome();
+if(firebaseReady && auth.currentUser){
+startTicketPolling();
+}
 },300);
 setInterval(tick,1000);
 window.addEventListener('beforeunload',saveState);
+document.addEventListener('visibilitychange',()=>{
+if(!document.hidden && firebaseReady && auth.currentUser){
+if(!ticketPollingInterval)startTicketPolling();
+loadTickets(true);
+}
+});
 document.getElementById('timeModal').addEventListener('click',(e)=>{if(e.target.id==='timeModal')closeTimeModal()});
 document.getElementById('groupModal').addEventListener('click',(e)=>{if(e.target.id==='groupModal')document.getElementById('groupModal').classList.remove('show')});
 document.getElementById('purchaseModal').addEventListener('click',(e)=>{if(e.target.id==='purchaseModal')closePurchaseModal()});
 document.getElementById('brokenModal').addEventListener('click',(e)=>{if(e.target.id==='brokenModal')closeBrokenModal()});
 document.getElementById('bellModal').addEventListener('click',(e)=>{if(e.target.id==='bellModal')closeBellModal()});
 document.getElementById('ticketModal').addEventListener('click',(e)=>{if(e.target.id==='ticketModal')closeTicketModal()});
-document.addEventListener('touchstart',()=>{if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}},{once:true});
-document.addEventListener('click',()=>{if(!audioCtx){try{audioCtx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}},{once:true});
+document.addEventListener('touchstart',()=>{initAudioNotification()},{once:true});
+document.addEventListener('click',()=>{initAudioNotification()},{once:true});
 </script>
 </body>
 </html>
