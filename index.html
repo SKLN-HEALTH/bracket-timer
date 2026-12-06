@@ -17,11 +17,9 @@ body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Ro
 header{padding:12px 14px 10px;background:linear-gradient(135deg,var(--primary) 0%,#0369a1 100%);color:#fff;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;padding-top:calc(var(--safe-top) + 12px);gap:8px}
 header h1{font-size:16px;font-weight:700;display:flex;align-items:center;gap:6px;flex:1;min-width:0}
 header .logo{font-size:20px;flex-shrink:0}
-.header-actions{display:flex;gap:6px;flex-shrink:0}
 .bell-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;width:36px;height:36px;border-radius:10px;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
 .bell-btn .badge{position:absolute;top:-4px;right:-4px;background:var(--danger);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;border:2px solid var(--primary)}
 .bell-btn .badge:empty{display:none}
-.bell-btn.read{opacity:.5}
 main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:12px 12px 90px}
 .tab-content{display:none;animation:fadeIn .25s ease}
 .tab-content.active{display:block}
@@ -51,6 +49,8 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .timer-progress{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-bottom:12px}
 .timer-progress-fill{height:100%;background:linear-gradient(90deg,var(--success),var(--warning));border-radius:3px;transition:width 1s linear}
 .timer-progress-fill.urgent{background:linear-gradient(90deg,var(--warning),var(--danger))}
+.sleep-warning{background:#fef3c7;border:1px solid #f59e0b;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:11px;color:#78350f;line-height:1.4}
+.sleep-warning strong{display:block;margin-bottom:2px}
 .group-info{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .group-info-chip{background:var(--bg);padding:4px 8px;border-radius:6px;font-size:11px;font-weight:600;color:var(--text)}
 .group-actions{display:flex;gap:8px}
@@ -75,7 +75,7 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .modal{background:var(--card);border-radius:20px 20px 0 0;padding:20px 16px calc(20px + var(--safe-bottom));width:100%;max-width:640px;max-height:90vh;overflow-y:auto;animation:slideUp .3s cubic-bezier(.4,0,.2,1)}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 .modal-handle{width:40px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px}
-.modal-title{font-size:17px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:17px;font-weight:700;margin-bottom:14px}
 .toast{position:fixed;top:calc(var(--safe-top) + 70px);left:50%;transform:translateX(-50%) translateY(-20px);background:var(--text);color:#fff;padding:10px 18px;border-radius:20px;font-size:13px;font-weight:600;z-index:2000;opacity:0;pointer-events:none;transition:all .3s;box-shadow:0 10px 25px rgba(0,0,0,.2)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .empty-state{text-align:center;padding:30px 20px;color:var(--muted)}
@@ -145,9 +145,6 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .bell-item .text{flex:1;font-size:13px;line-height:1.4}
 .bell-item .text strong{display:block;margin-bottom:2px}
 .bell-item .time{font-size:11px;color:var(--muted);margin-top:2px}
-.bell-item.unread{background:#f0f9ff;border-left:3px solid var(--primary)}
-.bell-item.read{opacity:.5}
-.mark-read-btn{background:none;border:none;color:var(--primary);font-size:16px;cursor:pointer;padding:4px 8px;flex-shrink:0}
 .purchase-item{background:var(--bg);padding:10px;border-radius:10px;margin-bottom:8px;display:flex;align-items:center;gap:10px}
 .purchase-item .dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
 .purchase-item .info{flex:1;font-size:13px}
@@ -174,6 +171,8 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 .ticket-message.admin{background:#f0fdf4;border-left:3px solid var(--success)}
 .ticket-message .meta{font-size:10px;color:var(--muted);margin-top:4px}
 .ticket-message .role{font-weight:700;font-size:11px}
+.onboarding-hint{background:linear-gradient(135deg,#fef3c7,#fde68a);border:1px solid #f59e0b;border-radius:14px;padding:14px;margin-bottom:12px;font-size:13px;color:#78350f;line-height:1.5}
+.onboarding-hint strong{display:block;margin-bottom:4px;font-size:14px}
 @media(max-width:380px){.timer-value{font-size:20px}.btn{font-size:13px;padding:10px}}
 </style>
 </head>
@@ -181,10 +180,7 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <div id="app">
 <header>
 <h1><span class="logo">🦷</span> Тяги</h1>
-<div class="header-actions">
-<button class="bell-btn" onclick="openBellModal('replacements')" title="Замены">🔔<span class="badge" id="replacementsBadge"></span></button>
-<button class="bell-btn" onclick="openBellModal('stock')" title="Остатки">📦<span class="badge" id="stockBadge"></span></button>
-</div>
+<button class="bell-btn" onclick="openBellModal()">🔔<span class="badge" id="bellBadge"></span></button>
 </header>
 <main>
 <div class="tab-content active" id="tab-home">
@@ -193,9 +189,10 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <div class="value" id="endDateDisplay">—</div>
 <div class="progress-bar"><div class="progress-fill" id="treatmentProgress" style="width:0%"></div></div>
 </div>
+<div id="onboardingHint"></div>
 <div class="section-title">Группы тяг</div>
 <div id="groupsList"></div>
-<button class="btn btn-secondary btn-block" onclick="switchTab('constructor')">🔧 Настроить схемы</button>
+<button class="btn btn-secondary btn-block" id="homeActionBtn" onclick="onHomeAction()">⚙ Настроить</button>
 </div>
 <div class="tab-content" id="tab-constructor">
 <div class="card">
@@ -209,7 +206,7 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 </div>
 <div class="notation-toggle">
 <button class="active" data-not="fdi" onclick="setNotation('fdi')">FDI (стомат.)</button>
-<button data-not="tubler" onclick="setNotation('tubler')">Тублер</button>
+<button data-not="alt" onclick="setNotation('alt')">Другая система</button>
 </div>
 <div style="font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.4">
 Кликайте по зубам — тяга это <b>круглая резинка</b>. Нажмите <b>"✓ Завершить"</b> — контур замкнётся.
@@ -329,12 +326,12 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 </div>
 </div>
 </div>
+<div class="section-title">Виды тяг</div>
+<div id="bandsSettings"></div>
+<button class="btn btn-primary btn-block" onclick="addBand()">＋ Добавить вид тяг</button>
 <div class="section-title">Группы</div>
 <div id="groupsSettings"></div>
 <button class="btn btn-primary btn-block" onclick="addGroup()">＋ Создать группу</button>
-<div class="section-title">Виды тяг</div>
-<div id="bandsSettings"></div>
-<button class="btn btn-primary btn-block" onclick="addBand()">＋ Добавить вид</button>
 <div class="section-title">Данные</div>
 <div class="card">
 <button class="btn btn-secondary btn-block" style="margin-bottom:8px" onclick="exportData()">📤 Экспорт</button>
@@ -462,10 +459,7 @@ nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-to
 <div class="modal-overlay" id="bellModal">
 <div class="modal">
 <div class="modal-handle"></div>
-<div class="modal-title">
-<span id="bellModalTitle">Уведомления</span>
-<button class="btn btn-sm btn-secondary" onclick="markAllRead()" style="flex:0;padding:6px 12px;font-size:11px">✓ Все прочитаны</button>
-</div>
+<div class="modal-title">🔔 Уведомления</div>
 <div class="bell-modal-list" id="bellList"></div>
 <button class="btn btn-secondary btn-block" onclick="closeBellModal()">Закрыть</button>
 </div>
@@ -690,121 +684,8 @@ if(tab==='profile')loadLoginHistory();
 if(tab==='tickets')loadTickets();
 }
 
-// ============ УВЕДОМЛЕНИЯ С ПРОЧТЕНИЕМ ============
-let readAlerts={replacements:new Set(),stock:new Set()};
-
-function loadReadAlerts(){
-try{
-const saved=localStorage.getItem('readAlerts');
-if(saved){
-const data=JSON.parse(saved);
-readAlerts.replacements=new Set(data.replacements||[]);
-readAlerts.stock=new Set(data.stock||[]);
-}
-}catch(e){}
-}
-
-function saveReadAlerts(){
-localStorage.setItem('readAlerts',JSON.stringify({replacements:[...readAlerts.replacements],stock:[...readAlerts.stock]}));
-}
-
-function getAlertId(alert){
-return alert.type+'_'+(alert.group?alert.group.id:alert.title)+'_'+Math.floor(alert.time.getTime()/60000);
-}
-
-function getAlerts(){
-const alerts=[];
-state.settings.groups.forEach(group=>{
-const timer=state.timers[group.id];
-if(timer&&timer.nextChangeTime){
-const remaining=new Date(timer.nextChangeTime).getTime()-Date.now();
-if(remaining<=0)alerts.push({type:'alarm',category:'replacements',group,icon:'🔔',title:'Пора менять тяги!',text:group.name+' — время вышло',time:new Date(timer.nextChangeTime)});
-else if(remaining<3600000)alerts.push({type:'soon',category:'replacements',group,icon:'⏰',title:'Скоро замена',text:group.name+' — менее часа',time:new Date(timer.nextChangeTime)});
-}
-});
-state.settings.bands.forEach(band=>{
-let totalPerDay=0;
-state.settings.groups.forEach(group=>{
-const usage=getGroupBandUsage(group);
-const qty=usage[band.id]||0;
-if(qty>0)totalPerDay+=qty*(24/group.periodHours);
-});
-if(totalPerDay===0)return;
-const daysLeft=Math.floor(band.remaining/totalPerDay);
-const thresholdDays=DELIVERY_LAG_DAYS+1;
-if(band.remaining<LOW_STOCK_THRESHOLD)alerts.push({type:'stock',category:'stock',icon:'📦',title:'Мало тяг: '+band.name,text:`Осталось ${band.remaining} шт, хватит на ${daysLeft} дн.`,time:new Date()});
-if(daysLeft<thresholdDays)alerts.push({type:'order',category:'stock',icon:'🚨',title:'Срочно заказать: '+band.name,text:`Хватит на ${daysLeft} дн. Доставка ${DELIVERY_LAG_DAYS} дн.`,time:new Date()});
-});
-return alerts;
-}
-
-function updateBellBadges(){
-const alerts=getAlerts();
-const replacements=alerts.filter(a=>a.category==='replacements');
-const stock=alerts.filter(a=>a.category==='stock');
-const unreadReplacements=replacements.filter(a=>!readAlerts.replacements.has(getAlertId(a))).length;
-const unreadStock=stock.filter(a=>!readAlerts.stock.has(getAlertId(a))).length;
-const repBadge=document.getElementById('replacementsBadge');
-const stockBadge=document.getElementById('stockBadge');
-repBadge.textContent=unreadReplacements>0?unreadReplacements:'';
-stockBadge.textContent=unreadStock>0?unreadStock:'';
-const repBtn=document.querySelector('.bell-btn[onclick*="replacements"]');
-const stockBtn=document.querySelector('.bell-btn[onclick*="stock"]');
-if(repBtn)repBtn.classList.toggle('read',unreadReplacements===0);
-if(stockBtn)stockBtn.classList.toggle('read',unreadStock===0);
-}
-
-function openBellModal(type){
-const alerts=getAlerts().filter(a=>a.category===type);
-const list=document.getElementById('bellList');
-const title=document.getElementById('bellModalTitle');
-title.textContent=type==='replacements'?'🔔 Замены':'📦 Остатки';
-if(alerts.length===0){
-list.innerHTML='<div class="empty-state"><div class="empty-state-icon">✓</div><div>Нет уведомлений</div></div>';
-}else{
-list.innerHTML=alerts.map(a=>{
-const id=getAlertId(a);
-const isRead=type==='replacements'?readAlerts.replacements.has(id):readAlerts.stock.has(id);
-return`<div class="bell-item ${isRead?'read':'unread'}">
-<div class="icon">${a.icon}</div>
-<div class="text">
-<strong>${escapeHtml(a.title)}</strong>
-${escapeHtml(a.text)}
-<div class="time">${a.time.toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</div>
-</div>
-<button class="mark-read-btn" onclick="markAlertRead('${type}','${id}')" title="Отметить прочитанным">${isRead?'✓':'○'}</button>
-</div>`;
-}).join('');
-}
-document.getElementById('bellModal').classList.add('show');
-}
-
-function markAlertRead(type,id){
-if(type==='replacements')readAlerts.replacements.add(id);
-else readAlerts.stock.add(id);
-saveReadAlerts();
-openBellModal(type);
-updateBellBadges();
-}
-
-function markAllRead(){
-const type=document.getElementById('bellModalTitle').textContent.includes('Замены')?'replacements':'stock';
-const alerts=getAlerts().filter(a=>a.category===type);
-alerts.forEach(a=>{
-const id=getAlertId(a);
-if(type==='replacements')readAlerts.replacements.add(id);
-else readAlerts.stock.add(id);
-});
-saveReadAlerts();
-openBellModal(type);
-updateBellBadges();
-showToast('✓ Все отмечены как прочитанные');
-}
-
-function closeBellModal(){document.getElementById('bellModal').classList.remove('show')}
-
 // ============ ОСНОВНОЙ КОД ============
-const STORAGE_KEY='braces_bands_v7';
+const STORAGE_KEY='braces_bands_v8';
 const COLORS=['#f472b6','#a855f7','#0ea5e9','#10b981','#f59e0b','#ef4444','#6366f1','#14b8a6','#ffffff'];
 const DELIVERY_LAG_DAYS=3;
 const LOW_STOCK_THRESHOLD=200;
@@ -831,40 +712,40 @@ TEETH_FDI_MAP[id]=tooth;
 });
 })();
 
-const TEETH_T=[];
-const TEETH_T_MAP={};
+const TEETH_ALT=[];
+const TEETH_ALT_MAP={};
 (function(){
 const xStart=35,xEnd=565;
 const xStep=(xEnd-xStart)/15;
 const upperY=100,lowerY=240;
 for(let i=0;i<16;i++){
 const num=i+1;
-const id='t'+num;
-const tooth={id,x:xStart+i*xStep,y:upperY,jaw:'upper',number:num,system:'tubler'};
-TEETH_T.push(tooth);
-TEETH_T_MAP[id]=tooth;
+const id='a'+num;
+const tooth={id,x:xStart+i*xStep,y:upperY,jaw:'upper',number:num,system:'alt'};
+TEETH_ALT.push(tooth);
+TEETH_ALT_MAP[id]=tooth;
 }
 for(let i=0;i<16;i++){
 const num=17+i;
-const id='t'+num;
-const tooth={id,x:xStart+i*xStep,y:lowerY,jaw:'lower',number:num,system:'tubler'};
-TEETH_T.push(tooth);
-TEETH_T_MAP[id]=tooth;
+const id='a'+num;
+const tooth={id,x:xStart+i*xStep,y:lowerY,jaw:'lower',number:num,system:'alt'};
+TEETH_ALT.push(tooth);
+TEETH_ALT_MAP[id]=tooth;
 }
 })();
 
-const FDI_TO_T={};
-const T_TO_FDI={};
+const FDI_TO_ALT={};
+const ALT_TO_FDI={};
 (function(){
 const fdiUpper=[18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28];
 const fdiLower=[38,37,36,35,34,33,32,31,41,42,43,44,45,46,47,48];
 fdiUpper.forEach((f,i)=>{
-FDI_TO_T['f'+f]='t'+(i+1);
-T_TO_FDI['t'+(i+1)]='f'+f;
+FDI_TO_ALT['f'+f]='a'+(i+1);
+ALT_TO_FDI['a'+(i+1)]='f'+f;
 });
 fdiLower.forEach((f,i)=>{
-FDI_TO_T['f'+f]='t'+(17+i);
-T_TO_FDI['t'+(17+i)]='f'+f;
+FDI_TO_ALT['f'+f]='a'+(17+i);
+ALT_TO_FDI['a'+(17+i)]='f'+f;
 });
 })();
 
@@ -894,6 +775,7 @@ try{
 const saved=localStorage.getItem(STORAGE_KEY);
 if(saved){
 state=JSON.parse(saved);
+if(!state.settings)state.settings={};
 if(!state.settings.bands)state.settings.bands=[];
 if(!state.settings.groups)state.settings.groups=[];
 if(!state.timers)state.timers={};
@@ -906,28 +788,15 @@ if(!state.settings.sleepEnd)state.settings.sleepEnd='07:00';
 if(!state.settings.activeSlots)state.settings.activeSlots=new Array(48).fill(1);
 migrateData();
 }else{
-const today=new Date();
-const start=new Date(today);start.setMonth(start.getMonth()-3);
-const end=new Date(today);end.setMonth(end.getMonth()+6);
+// Чистый старт — без демо-данных
 state.settings={
-startDate:formatDateISO(start),
-endDate:formatDateISO(end),
-sleepStart:'23:00',sleepEnd:'07:00',
+startDate:'',
+endDate:'',
+sleepStart:'23:00',
+sleepEnd:'07:00',
 activeSlots:new Array(48).fill(1),
-bands:[
-{id:'b1',name:'Розовые',color:'#f472b6',packSize:100,packCost:450,totalPacks:2,remaining:180},
-{id:'b2',name:'Фиолетовые',color:'#a855f7',packSize:100,packCost:520,totalPacks:3,remaining:250}
-],
-groups:[
-{id:'g1',name:'Класс II',periodHours:12,schemes:[
-{id:'s1',name:'Класс II Л',bandId:'b1',points:['f13','f14','f35','f34']},
-{id:'s2',name:'Класс II П',bandId:'b1',points:['f24','f23','f44','f45']}
-]},
-{id:'g2',name:'Вертикальные',periodHours:24,schemes:[
-{id:'s3',name:'Вертикаль Л',bandId:'b2',points:['f14','f35']},
-{id:'s4',name:'Вертикаль П',bandId:'b2',points:['f23','f44']}
-]}
-]
+bands:[],
+groups:[]
 };
 saveState();
 }
@@ -991,14 +860,71 @@ else if(quadrant===3)mq=4;else if(quadrant===4)mq=3;
 return 'f'+(mq*10+toothNum);
 }
 
-function getMirrorToothT(toothId){
-const tooth=TEETH_T_MAP[toothId];
+function getMirrorToothAlt(toothId){
+const tooth=TEETH_ALT_MAP[toothId];
 if(!tooth)return null;
 if(tooth.jaw==='upper'){
-return 't'+(17-tooth.number);
+return 'a'+(17-tooth.number);
 }else{
-return 't'+(49-tooth.number);
+return 'a'+(49-tooth.number);
 }
+}
+
+// ============ ПРОВЕРКА ПЕРИОДА СНА ============
+function getSleepSlots(){
+const sleepStart=state.settings.sleepStart||'23:00';
+const sleepEnd=state.settings.sleepEnd||'07:00';
+const [sh,sm]=sleepStart.split(':').map(Number);
+const [eh,em]=sleepEnd.split(':').map(Number);
+const sleepStartSlot=sh*2+Math.floor(sm/30);
+let sleepEndSlot=eh*2+Math.floor(em/30);
+if(sleepEndSlot<=sleepStartSlot)sleepEndSlot+=48;
+const sleepSlots=new Set();
+for(let i=sleepStartSlot;i<sleepEndSlot&&i<48;i++){
+sleepSlots.add(i%48);
+}
+return sleepSlots;
+}
+
+function isInSleepPeriod(date){
+const slots=getSleepSlots();
+if(slots.size===0)return false;
+const hours=date.getHours();
+const minutes=date.getMinutes();
+const slot=hours*2+Math.floor(minutes/30);
+return slots.has(slot);
+}
+
+function getNextWakeTime(){
+const sleepEnd=state.settings.sleepEnd||'07:00';
+const [eh,em]=sleepEnd.split(':').map(Number);
+const now=new Date();
+const wake=new Date(now);
+wake.setHours(eh,em,0,0);
+if(wake<=now)wake.setDate(wake.getDate()+1);
+return wake;
+}
+
+function getPrevWakeEnd(){
+const sleepStart=state.settings.sleepStart||'23:00';
+const [sh,sm]=sleepStart.split(':').map(Number);
+const now=new Date();
+const sleepStartToday=new Date(now);
+sleepStartToday.setHours(sh,sm,0,0);
+if(sleepStartToday>now)sleepStartToday.setDate(sleepStartToday.getDate()-1);
+return sleepStartToday;
+}
+
+function checkSleepConflict(nextTime){
+if(!isInSleepPeriod(nextTime))return null;
+const wakeTime=getNextWakeTime();
+const sleepStartTime=getPrevWakeEnd();
+return{
+inSleep:true,
+wakeTime:wakeTime,
+sleepStartTime:sleepStartTime,
+message:`Замена попадает на период сна (${state.settings.sleepStart}–${state.settings.sleepEnd})`
+};
 }
 
 function switchTab(tab){
@@ -1020,18 +946,47 @@ const slots=state.settings.activeSlots||new Array(48).fill(1);
 return slots.filter(s=>s===1).length*0.5;
 }
 
-function isSlotActive(slotIndex){
-const slots=state.settings.activeSlots||new Array(48).fill(1);
-return slots[slotIndex]===1;
-}
-
 function calcNextChangeTime(periodHours,fromTime){
 const activeHours=getActiveHours();
 if(activeHours<=0)return new Date(fromTime.getTime()+periodHours*3600000);
-const hoursPerDay=24;
-const ratio=hoursPerDay/activeHours;
+const ratio=24/activeHours;
 const realPeriod=periodHours*ratio;
 return new Date(fromTime.getTime()+realPeriod*3600000);
+}
+
+// ============ УМНЫЙ ТЕКСТ НА ГЛАВНОЙ ============
+function renderOnboarding(){
+const hint=document.getElementById('onboardingHint');
+const btn=document.getElementById('homeActionBtn');
+const hasBands=state.settings.bands.length>0;
+const hasGroups=state.settings.groups.length>0;
+
+if(!hasBands){
+hint.innerHTML=`<div class="onboarding-hint"><strong>👋 Добро пожаловать!</strong>Начните с добавления видов тяг. Перейдите в <b>Настройки</b> и создайте первый вид (например, "Розовые 100 шт").</div>`;
+btn.textContent='⚙ Добавить вид тяг';
+btn.onclick=()=>switchTab('settings');
+}else if(!hasGroups){
+hint.innerHTML=`<div class="onboarding-hint"><strong>👍 Виды тяг добавлены!</strong>Теперь создайте группу тяг и настройте схемы установки в конструкторе.</div>`;
+btn.textContent='🔗 Создать группу';
+btn.onclick=()=>{addGroup();renderHome()};
+}else{
+hint.innerHTML='';
+btn.textContent='🔧 Настроить схемы';
+btn.onclick=()=>switchTab('constructor');
+}
+}
+
+function onHomeAction(){
+const hasBands=state.settings.bands.length>0;
+const hasGroups=state.settings.groups.length>0;
+if(!hasBands){
+switchTab('settings');
+}else if(!hasGroups){
+addGroup();
+renderHome();
+}else{
+switchTab('constructor');
+}
 }
 
 function renderHome(){
@@ -1052,19 +1007,29 @@ progressFill.style.width=Math.max(0,Math.min(100,(passed/total)*100))+'%';
 }
 }
 }else{endDisplay.textContent='Укажите срок в настройках';progressFill.style.width='0%'}
-updateBellBadges();
+
+updateBellBadge();
+renderOnboarding();
+
 const list=document.getElementById('groupsList');
 if(state.settings.groups.length===0){
-list.innerHTML=`<div class="empty-state"><div class="empty-state-icon">🎯</div><div>Создайте группу в настройках</div></div>`;
+if(state.settings.bands.length===0){
+list.innerHTML=`<div class="empty-state"><div class="empty-state-icon">🦷</div><div>Сначала добавьте виды тяг в настройках</div></div>`;
+}else{
+list.innerHTML=`<div class="empty-state"><div class="empty-state-icon">🔗</div><div>Создайте первую группу</div></div>`;
+}
 return;
 }
+
 list.innerHTML=state.settings.groups.map(group=>{
 const timer=state.timers[group.id];
 let timerHtml='';
 let progressPct=0;
 let statusClass='ok';
 let isAlarming=false;
+let sleepWarningHtml='';
 const qty=getGroupQuantity(group);
+
 if(timer&&timer.nextChangeTime){
 const nowMs=Date.now();
 const next=new Date(timer.nextChangeTime).getTime();
@@ -1073,6 +1038,16 @@ const total=next-startMs;
 const elapsed=nowMs-startMs;
 const remaining=next-nowMs;
 progressPct=Math.max(0,Math.min(100,(elapsed/total)*100));
+
+// Проверка конфликта со сном
+const nextDate=new Date(timer.nextChangeTime);
+const sleepConflict=checkSleepConflict(nextDate);
+if(sleepConflict){
+const wakeStr=sleepConflict.wakeTime.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+const sleepStartStr=sleepConflict.sleepStartTime.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+sleepWarningHtml=`<div class="sleep-warning"><strong>😴 Замена попадает на сон</strong>Замените тяги <b>до ${sleepStartStr}</b> или <b>после ${wakeStr}</b> (окончание сна)</div>`;
+}
+
 if(remaining<=0){
 statusClass='urgent';
 timerHtml=`<div class="timer-value urgent">⚠ Пора менять!</div>`;
@@ -1091,6 +1066,7 @@ timerHtml=`<div class="timer-value ${statusClass}">${String(h).padStart(2,'0')}:
 }else{
 timerHtml=`<div class="timer-value">Не запущен</div>`;
 }
+
 const progressClass=progressPct>80?'urgent':'';
 const cardClass=isAlarming?'alarming':(statusClass==='urgent'?'urgent':'');
 const usage=getGroupBandUsage(group);
@@ -1098,6 +1074,7 @@ const stockInfo=Object.entries(usage).map(([bid,q])=>{
 const band=state.settings.bands.find(b=>b.id===bid);
 return band?`${band.name}: ${band.remaining} шт`:'';
 }).filter(Boolean).join(' · ');
+
 return`
 <div class="group-card ${cardClass}">
 <div class="group-header">
@@ -1116,6 +1093,7 @@ return`
 ${timerHtml}
 </div>
 </div>
+${sleepWarningHtml}
 <div class="timer-progress">
 <div class="timer-progress-fill ${progressClass}" style="width:${progressPct}%"></div>
 </div>
@@ -1128,6 +1106,50 @@ ${timerHtml}
 `;
 }).join('');
 }
+
+function updateBellBadge(){
+const badge=document.getElementById('bellBadge');
+const alerts=getAlerts();
+badge.textContent=alerts.length>0?alerts.length:'';
+}
+
+function getAlerts(){
+const alerts=[];
+state.settings.groups.forEach(group=>{
+const timer=state.timers[group.id];
+if(timer&&timer.nextChangeTime){
+const remaining=new Date(timer.nextChangeTime).getTime()-Date.now();
+if(remaining<=0)alerts.push({type:'alarm',icon:'🔔',title:'Пора менять тяги!',text:group.name+' — время вышло',time:new Date(timer.nextChangeTime)});
+else if(remaining<3600000)alerts.push({type:'soon',icon:'⏰',title:'Скоро замена',text:group.name+' — менее часа',time:new Date(timer.nextChangeTime)});
+}
+});
+state.settings.bands.forEach(band=>{
+let totalPerDay=0;
+state.settings.groups.forEach(group=>{
+const usage=getGroupBandUsage(group);
+const qty=usage[band.id]||0;
+if(qty>0)totalPerDay+=qty*(24/group.periodHours);
+});
+if(totalPerDay===0)return;
+const daysLeft=Math.floor(band.remaining/totalPerDay);
+const thresholdDays=DELIVERY_LAG_DAYS+1;
+if(band.remaining<LOW_STOCK_THRESHOLD)alerts.push({type:'stock',icon:'📦',title:'Мало тяг: '+band.name,text:`Осталось ${band.remaining} шт, хватит на ${daysLeft} дн.`,time:new Date()});
+if(daysLeft<thresholdDays)alerts.push({type:'order',icon:'🚨',title:'Срочно заказать: '+band.name,text:`Хватит на ${daysLeft} дн. Доставка ${DELIVERY_LAG_DAYS} дн.`,time:new Date()});
+});
+return alerts;
+}
+
+function openBellModal(){
+const alerts=getAlerts();
+const list=document.getElementById('bellList');
+if(alerts.length===0){
+list.innerHTML='<div class="empty-state"><div class="empty-state-icon">✓</div><div>Всё хорошо!</div></div>';
+}else{
+list.innerHTML=alerts.map(a=>`<div class="bell-item"><div class="icon">${a.icon}</div><div class="text"><strong>${escapeHtml(a.title)}</strong>${escapeHtml(a.text)}<div class="time">${a.time.toLocaleString('ru-RU',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</div></div></div>`).join('');
+}
+document.getElementById('bellModal').classList.add('show');
+}
+function closeBellModal(){document.getElementById('bellModal').classList.remove('show')}
 
 function markGroupReplaced(groupId){
 const group=state.settings.groups.find(g=>g.id===groupId);
@@ -1338,22 +1360,22 @@ indicator.innerHTML=`<div class="band-indicator-dot" style="background:${color};
 }
 
 function getTeethForNotation(){
-return currentNotation==='fdi'?TEETH_FDI:TEETH_T;
+return currentNotation==='fdi'?TEETH_FDI:TEETH_ALT;
 }
 
 function getTeethMapForNotation(){
-return currentNotation==='fdi'?TEETH_FDI_MAP:TEETH_T_MAP;
+return currentNotation==='fdi'?TEETH_FDI_MAP:TEETH_ALT_MAP;
 }
 
 function convertPointToNotation(pointId,targetNotation){
 if(!pointId)return null;
 if(targetNotation==='fdi')return pointId;
-return FDI_TO_T[pointId]||null;
+return FDI_TO_ALT[pointId]||null;
 }
 
 function convertPointFromNotation(pointId,sourceNotation){
 if(sourceNotation==='fdi')return pointId;
-return T_TO_FDI[pointId]||null;
+return ALT_TO_FDI[pointId]||null;
 }
 
 function renderConstructorSvg(){
@@ -1408,7 +1430,7 @@ const usedFDI=new Set();
 (group.schemes||[]).forEach(s=>s.points.forEach(p=>usedFDI.add(p)));
 currentPath.forEach(p=>usedFDI.add(p));
 teeth.forEach(tooth=>{
-const fdiId=T_TO_FDI[tooth.id]||tooth.id;
+const fdiId=ALT_TO_FDI[tooth.id]||tooth.id;
 const isInCurrentPath=currentPath.includes(fdiId);
 const isUsed=usedFDI.has(fdiId);
 const fill=isInCurrentPath?'#f59e0b':isUsed?'#10b981':'#ffffff';
@@ -1420,7 +1442,7 @@ const label=currentNotation==='fdi'?tooth.number:(tooth.number<=16?tooth.number:
 html+=`<text x="${tooth.x}" y="${tooth.y+yOff}" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b" font-family="sans-serif" pointer-events="none">${label}</text>`;
 });
 teeth.forEach(tooth=>{
-html+=`<circle class="tooth-hit" cx="${tooth.x}" cy="${tooth.y}" r="18" data-fdi="${T_TO_FDI[tooth.id]||tooth.id}"/>`;
+html+=`<circle class="tooth-hit" cx="${tooth.x}" cy="${tooth.y}" r="18" data-fdi="${ALT_TO_FDI[tooth.id]||tooth.id}"/>`;
 });
 svg.innerHTML=html;
 svg.querySelectorAll('.tooth-hit').forEach(el=>{
@@ -1461,8 +1483,8 @@ function updateLoopHint(){
 const hint=document.getElementById('loopHint');
 if(currentPath.length>=2){
 hint.style.display='block';
-const last=currentNotation==='fdi'?currentPath[currentPath.length-1]:convertPointToNotation(currentPath[currentPath.length-1],'tubler');
-const first=currentNotation==='fdi'?currentPath[0]:convertPointToNotation(currentPath[0],'tubler');
+const last=currentNotation==='fdi'?currentPath[currentPath.length-1]:convertPointToNotation(currentPath[currentPath.length-1],'alt');
+const first=currentNotation==='fdi'?currentPath[0]:convertPointToNotation(currentPath[0],'alt');
 hint.textContent=`🔵 Замкнётся: ${last} → ${first}`;
 }else{
 hint.style.display='none';
@@ -1585,17 +1607,7 @@ ${displayPoints.length>1?`<span class="arrow">→</span><span class="point" styl
 function renderTimeline(){
 const grid=document.getElementById('timelineGrid');
 const slots=state.settings.activeSlots||new Array(48).fill(1);
-const sleepStart=state.settings.sleepStart||'23:00';
-const sleepEnd=state.settings.sleepEnd||'07:00';
-const [sh,sm]=sleepStart.split(':').map(Number);
-const [eh,em]=sleepEnd.split(':').map(Number);
-const sleepStartSlot=sh*2+Math.floor(sm/30);
-let sleepEndSlot=eh*2+Math.floor(em/30);
-if(sleepEndSlot<=sleepStartSlot)sleepEndSlot+=48;
-const sleepSlots=new Set();
-for(let i=sleepStartSlot;i<sleepEndSlot&&i<48;i++){
-sleepSlots.add(i%48);
-}
+const sleepSlots=getSleepSlots();
 grid.innerHTML='';
 for(let i=0;i<48;i++){
 const cell=document.createElement('div');
@@ -1704,7 +1716,6 @@ const qty=usage[band.id]||0;
 if(qty>0)totalPerDay+=qty*(24/group.periodHours);
 });
 const daysLeft=totalPerDay>0?Math.floor(band.remaining/totalPerDay):Infinity;
-const pct=band.totalPacks*band.packSize>0?Math.max(0,Math.min(100,(band.remaining/(band.totalPacks*band.packSize))*100)):0;
 const low=band.remaining<LOW_STOCK_THRESHOLD;
 const isWhite=band.color==='#ffffff';
 return`
@@ -1790,33 +1801,10 @@ document.getElementById('startDate').value=state.settings.startDate||'';
 document.getElementById('endDate').value=state.settings.endDate||'';
 document.getElementById('sleepStart').value=state.settings.sleepStart||'23:00';
 document.getElementById('sleepEnd').value=state.settings.sleepEnd||'07:00';
-const groupsContainer=document.getElementById('groupsSettings');
-if(state.settings.groups.length===0){
-groupsContainer.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Нет групп</div>';
-}else{
-groupsContainer.innerHTML=state.settings.groups.map(group=>{
-const usage=getGroupBandUsage(group);
-const bandsSummary=Object.keys(usage).map(bid=>getBandName(bid)+' ('+usage[bid]+')').join(', ')||'нет схем';
-return`
-<div class="band-item">
-<div class="band-item-header">
-<div style="font-size:20px">🔗</div>
-<div style="flex:1;font-weight:700">${escapeHtml(group.name)}</div>
-<button class="band-remove" onclick="openGroupModal('${group.id}')">⚙</button>
-</div>
-<div style="font-size:12px;color:var(--muted)">
-Период: ${group.periodHours}ч · Тяг: ${(group.schemes||[]).length}<br>
-Виды: ${escapeHtml(bandsSummary)}
-</div>
-</div>
-`;
-}).join('');
-}
 const bandsContainer=document.getElementById('bandsSettings');
 if(state.settings.bands.length===0){
-bandsContainer.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Добавьте первый вид</div>';
-return;
-}
+bandsContainer.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Добавьте первый вид тяг</div>';
+}else{
 bandsContainer.innerHTML=state.settings.bands.map(band=>{
 const isWhite=band.color==='#ffffff';
 return`
@@ -1858,6 +1846,29 @@ ${COLORS.map(c=>`<div class="color-option ${c===band.color?'selected':''}" style
 </div>
 `;
 }).join('');
+}
+const groupsContainer=document.getElementById('groupsSettings');
+if(state.settings.groups.length===0){
+groupsContainer.innerHTML='<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px">Нет групп</div>';
+}else{
+groupsContainer.innerHTML=state.settings.groups.map(group=>{
+const usage=getGroupBandUsage(group);
+const bandsSummary=Object.keys(usage).map(bid=>getBandName(bid)+' ('+usage[bid]+')').join(', ')||'нет схем';
+return`
+<div class="band-item">
+<div class="band-item-header">
+<div style="font-size:20px">🔗</div>
+<div style="flex:1;font-weight:700">${escapeHtml(group.name)}</div>
+<button class="band-remove" onclick="openGroupModal('${group.id}')">⚙</button>
+</div>
+<div style="font-size:12px;color:var(--muted)">
+Период: ${group.periodHours}ч · Тяг: ${(group.schemes||[]).length}<br>
+Виды: ${escapeHtml(bandsSummary)}
+</div>
+</div>
+`;
+}).join('');
+}
 }
 
 function autoSaveDates(){
@@ -1964,7 +1975,6 @@ function resetAll(){
 if(!confirm('Удалить ВСЕ данные?'))return;
 if(!confirm('Вы уверены?'))return;
 localStorage.removeItem(STORAGE_KEY);
-localStorage.removeItem('readAlerts');
 if(firebaseReady&&auth.currentUser){
 db.collection('users').doc(auth.currentUser.uid).delete().catch(()=>{});
 }
@@ -1988,7 +1998,7 @@ t._timer=setTimeout(()=>t.classList.remove('show'),2200);
 function tick(){
 const activeTab=document.querySelector('.tab-content.active');
 if(activeTab&&activeTab.id==='tab-home')renderHome();
-updateBellBadges();
+updateBellBadge();
 state.settings.groups.forEach(group=>{
 const timer=state.timers[group.id];
 if(timer&&timer.nextChangeTime){
@@ -2003,7 +2013,6 @@ if(Date.now()-dismissedAt>60000)triggerAlarm(group);
 
 // ============ ЗАПУСК ============
 checkAuth();
-loadReadAlerts();
 loadState();
 renderHome();
 setInterval(tick,1000);
