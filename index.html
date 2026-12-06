@@ -1053,6 +1053,7 @@ return;
 // 2. Локально
 try{
 const saved=localStorage.getItem(STORAGE_KEY);
+if(state.readAlerts){readAlerts.replacements=new Set(state.readAlerts.replacements||[]);readAlerts.stock=new Set(state.readAlerts.stock||[]);}  
 if(saved){
 state=normalizeState(JSON.parse(saved));
 migrateData();
@@ -1082,7 +1083,9 @@ if(changed)saveState();
 }
 
 function saveState(){
-try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
+try{
+state.readAlerts={replacements:[...readAlerts.replacements],stock:[...readAlerts.stock]};
+localStorage.setItem(STORAGE_KEY,JSON.stringify(state))}
 catch(e){}
 debouncedCloudSave();
 }
