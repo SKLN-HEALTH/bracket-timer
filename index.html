@@ -635,7 +635,7 @@ subject:subject,
 description:description,
 status:'open',
 createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-messages:[{role:'user',text:description,timestamp:firebase.firestore.FieldValue.serverTimestamp()}]
+messages:[{role:'user',text:description,timestamp:new Date()}]
 });
 showToast('✓ Тикет отправлен');
 closeTicketModal();
